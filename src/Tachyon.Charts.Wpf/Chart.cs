@@ -686,7 +686,9 @@ public sealed class Chart : FrameworkElement, IRecordableChart
     {
         var runtime = _runtime!;
         runtime.Scheduler.Invoke(() => _readbackTarget = runtime.Device.CreateOffscreenTarget(_size, _scale));
-        _image = new Image { Stretch = Stretch.Fill, IsHitTestVisible = false };
+        // The picture shows pixel for pixel: its size is rounded up to whole pixels, and stretching it back onto a size
+        // between two pixels would drop single rows and columns, such as the thin lines of a box plot.
+        _image = new Image { Stretch = Stretch.None, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false };
         RenderOptions.SetBitmapScalingMode(_image, BitmapScalingMode.NearestNeighbor);
         SetPresenter(_image);
         PrepareBitmap();

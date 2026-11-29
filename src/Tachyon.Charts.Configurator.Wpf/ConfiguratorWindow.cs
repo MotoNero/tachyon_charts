@@ -146,8 +146,11 @@ internal sealed partial class ConfiguratorWindow : Window
             }
 
             await Task.Delay(3000);
+            // The picture has the pixels of the screen: a picture at 96 dpi on a scaled screen would shrink the charts and
+            // lose their thin lines.
             var content = (FrameworkElement)Content;
-            var bitmap = new RenderTargetBitmap((int)content.ActualWidth, (int)content.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+            var dpi = VisualTreeHelper.GetDpi(content);
+            var bitmap = new RenderTargetBitmap((int)Math.Ceiling(content.ActualWidth * dpi.DpiScaleX), (int)Math.Ceiling(content.ActualHeight * dpi.DpiScaleY), dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
             bitmap.Render(content);
             var encoder = new PngBitmapEncoder();
             encoder.Frames.Add(BitmapFrame.Create(OpenColorPicker is { } number ? WithColorPicker(content, bitmap, number) : bitmap));
@@ -175,17 +178,18 @@ internal sealed partial class ConfiguratorWindow : Window
         picker.BringIntoView();
         picker.Popup.IsOpen = true;
         child.UpdateLayout();
-        var popup = new RenderTargetBitmap((int)child.ActualWidth, (int)child.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        var dpi = VisualTreeHelper.GetDpi(content);
+        var popup = new RenderTargetBitmap((int)Math.Ceiling(child.ActualWidth * dpi.DpiScaleX), (int)Math.Ceiling(child.ActualHeight * dpi.DpiScaleY), dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
         popup.Render(child);
         var at = picker.TranslatePoint(new Point(0, picker.ActualHeight + 2), content);
         var visual = new DrawingVisual();
         using (var drawing = visual.RenderOpen())
         {
-            drawing.DrawImage(window, new Rect(0, 0, window.PixelWidth, window.PixelHeight));
-            drawing.DrawImage(popup, new Rect(at.X, at.Y, popup.PixelWidth, popup.PixelHeight));
+            drawing.DrawImage(window, new Rect(0, 0, content.ActualWidth, content.ActualHeight));
+            drawing.DrawImage(popup, new Rect(at.X, at.Y, child.ActualWidth, child.ActualHeight));
         }
 
-        var picture = new RenderTargetBitmap(window.PixelWidth, window.PixelHeight, 96, 96, PixelFormats.Pbgra32);
+        var picture = new RenderTargetBitmap(window.PixelWidth, window.PixelHeight, dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
         picture.Render(visual);
         return picture;
     }

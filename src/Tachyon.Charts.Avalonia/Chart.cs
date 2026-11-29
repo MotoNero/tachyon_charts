@@ -391,7 +391,13 @@ public sealed class Chart : Control, IRecordableChart
         context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
         if (_bitmap is { } bitmap)
         {
-            context.DrawImage(bitmap, new Rect(Bounds.Size));
+            // Pixel for pixel: the picture is rounded up to whole pixels, and stretching it back onto a size between
+            // two pixels would drop single rows and columns, such as the thin lines of a box plot.
+            var size = bitmap.PixelSize;
+            using (context.PushClip(new Rect(Bounds.Size)))
+            {
+                context.DrawImage(bitmap, new Rect(0, 0, size.Width, size.Height), new Rect(0, 0, size.Width / _scale, size.Height / _scale));
+            }
         }
     }
 
