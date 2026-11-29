@@ -157,4 +157,4 @@ The release also brings it unpacked (WPF for Windows, Avalonia for Windows, Linu
 
 ![The crosshair on a four channel oscilloscope: the value of each channel at the left edge in its color, the time below](../images/crosshair-instrument.png)
 
-![The configurator with a 3D surface and the scene settings: camera, cut plane](../images/configurator-3d.png)
+![The configurator with a 3D surface, its settings and the generated C#](../images/configurator-3d.png)
