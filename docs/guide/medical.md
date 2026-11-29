@@ -221,3 +221,60 @@ On a laptop with an 8 GB card, the 1024 × 1024 × 1000 series loads from 1000 D
 ## Package boundary
 
 The medical package builds on `Tachyon.Charts.ThreeD`, which in turn builds on the platform-neutral chart core. The regular 2D and 3D packages do not reference the medical package, so applications that do not install it receive no medical-data API.
+
+## In pictures
+
+
+`Tachyon.Charts.Medical` is a separate add-on for analytical image and volume applications. Its reader is deliberately limited to pixels, image geometry and value interpretation; it does not expose patient information.
+
+It reads uncompressed single-frame grayscale DICOM Part 10 data in the three standard uncompressed transfer syntaxes, including signed and unsigned 8- or 16-bit pixels. A series reader sorts slices by patient-space position and produces a regularly spaced volume with its physical geometry.
+
+![A synthetic axial medical image with millimetre axes, orientation marks and the value under the pointer](../images/medical-image.png)
+
+`MedicalImageDisplay` turns an image or rescaled array into an interactive grayscale chart with bilinear display filtering. Left-drag adjusts window and level without rebuilding the image, common CT presets are included, and the pointer reports the original value with its unit and physical position.
+
+![A synthetic head volume shown as linked 3D, axial, coronal and sagittal charts](../images/medical-mpr.png)
+
+`MedicalMprDisplay` supplies three regular 2D chart descriptions and one 3D chart description for an application-defined layout. A click in any slice or on the volume moves all crosshairs and 3D planes to the same physical position. The wheel and arrow keys step through slices, Space starts cyclic cine playback, and +/- changes its speed. Every slice shows its number and physical position. Window and level are shared by all four views without uploading the volume again.
+
+![Synthetic categorical structures over three medical slices and as translucent 3D surfaces](../images/medical-segmentation.png)
+
+Integer segmentation maps can come from arrays, affine NIfTI-1 files or uncompressed binary DICOM-SEG objects. They retain their own patient-space geometry and are aligned to the image automatically. Each label has an independent name, color, opacity and visibility and can be shown in 3D as a categorical volume or a lit boundary surface.
+
+![A distance, an angle, a circle and a freehand region on a synthetic head image, each with its result](../images/medical-measurements.png)
+
+Measurements drawn in the planes of a linked display show in its 3D chart as well, each on the slice it was drawn on and in sight over the planes; drawing, moving, deleting and undoing follow at once. In the image a distance and a circle on the axial plane, an angle on the coronal plane and a rectangle on the sagittal plane.
+
+![Measurements of the three planes shown in 3D on their slices: a circle and a distance on the axial plane, an angle on the coronal plane and a rectangle on the sagittal plane](../images/medical-measurements-3d.png)
+
+| Profile along a line | Histogram of a region |
+|---|---|
+| ![The values along a line through a synthetic head: air, bone, tissue, ventricles](../images/medical-profile.png) | ![The values of a round region in bins of about 4 HU, with the grayscale window as a band](../images/medical-histogram.png) |
+
+Measurements work on every image and MPR plane: distances in millimetres, angles, and circles, rectangles and freehand regions with area, mean, standard deviation, minimum and maximum in the unit of the image. Uneven pixel spacing is part of every result, regions of one name on several slices give a volume, and all measurements can be edited, undone and saved as JSON. A profile along a line and a histogram of a region or slice follow their measurement, the slice and the window live.
+
+![An axial slice of the synthetic thorax in the lung window: lungs with branching vessels, heart, aorta and spine](../images/medical-thorax-phantom.png)
+
+| Oblique plane through a line | Curved section along the ribs |
+|---|---|
+| ![A plane standing upright on a line across the synthetic thorax: lungs, heart and ribs](../images/medical-oblique.png) | ![The chest wall of the synthetic thorax stretched flat: ribs as bands, the sternum in the middle](../images/medical-curved.png) |
+
+Planes at any angle follow a line drawn on a slice or face the 3D view, and a curved section follows a drawn line through all slices, stretched flat.
+
+Synthetic head and thorax volumes come with the package (`MedicalPhantoms`), free of any personal data. For real data, `MedicalSampleDataset` downloads a chest CT (LIDC-IDRI, CC BY 3.0) or a defaced head MRI (OpenNeuro ds000001, CC0) on request, with progress and a SHA-256 check; nothing is bundled. `NiftiImageReader` reads NIfTI-1 research images. Large series up to 1024 × 1024 × 1000 values stay at two bytes per value, and each volume fits itself to the graphics memory and says how.
+
+### With real data
+
+The same tools on freely licensed, anonymized datasets: in the showroom, choose a dataset in the data list of the pages "Medical CT and MRI", "Medical analysis" or "Medical oblique and curved". It is downloaded once, checked against its checksum and kept in the local application data; nothing is bundled with the packages.
+
+![A chest CT in 3D and as an axial slice with a line and a circle in the right lung; the profile along the line shows lung, heart and chest wall, the histogram the lung tissue in the circle](../images/medical-real-analysis.png)
+
+![The measuring tools on a chest CT: a distance across the right lung, an angle, a rectangle on the aorta and a freehand region around the heart, each with its result, beside the linked coronal and sagittal planes](../images/medical-real-measurements.png)
+
+![An oblique plane through the chest CT along a drawn line, showing both lungs with their vessels, the heart and the upper abdomen, and a curved section along the front of the chest](../images/medical-real-sections.png)
+
+![A head MRI in 3D and as an axial slice with a line and an arc; the oblique plane shows the brain from the side and the curved section the folded cortex stretched flat. The face was removed before publication](../images/medical-real-mri.png)
+
+*Chest CT:* Armato III, S. G. et al. (2015). Data From LIDC-IDRI, The Cancer Imaging Archive, [doi:10.7937/K9/TCIA.2015.LO9QL9SX](https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX), licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); the [data usage policy](https://www.cancerimagingarchive.net/data-usage-policies-and-restrictions/) of the archive applies. *Head MRI:* Schonberg, T. et al. (2012). Balloon Analog Risk-taking Task, OpenNeuro ds000001, [doi:10.18112/openneuro.ds000001.v1.0.0](https://doi.org/10.18112/openneuro.ds000001.v1.0.0), [CC0](https://creativecommons.org/publicdomain/zero/1.0/), defaced. Both datasets were published anonymized; never try to identify a person. The pictures show cross-sections only, no 3D surfaces of a head.
+
+Tachyon Charts is not a medical device and is not approved or certified for diagnosis or therapy under the EU Medical Device Regulation (MDR). The application developer and operator remain responsible for the intended use, validation, privacy and every applicable regulatory requirement.

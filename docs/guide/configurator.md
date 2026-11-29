@@ -21,7 +21,7 @@ Every example of the showroom has its description in the configurator: the same 
 
 In the showroom, **Open in configurator** opens the example of the page completely: the same charts, including an overview below, series with their names and colors, axes, interactions, theme and data of the same form, live where the page is live (`--page <name>`). On pages that are checks rather than examples the button is greyed out; its tooltip says why. Medical pages start with the phantoms of the configurator, never with files loaded in the showroom. The showroom downloads carry the configurator beside them.
 
-![The configurator with a box plot: settings on the left, the chart in the middle, the generated C# on the right](../images/configurator.png)
+![The configurator with a spectrum analyzer: settings on the left, the chart in the middle, the generated C# on the right](../images/configurator.png)
 
 ## Starting
 
@@ -121,3 +121,40 @@ Medical code reads its files from the command line (`MedicalData`, `Segmentation
 ## Without the add-ons
 
 Without the 3D or the medical package the configurator runs and leaves their types out.
+
+## In pictures
+
+
+```bash
+dotnet tool install -g Tachyon.Charts.Configurator.Tool   # then: tachyon-configurator
+dotnet run --project src/Tachyon.Charts.Configurator.Wpf -c Release
+dotnet run --project src/Tachyon.Charts.Configurator.Avalonia -c Release
+```
+
+The release also brings it unpacked (WPF for Windows, Avalonia for Windows, Linux and macOS) and beside the showroom, whose **Open in configurator** opens the example of the current page in it, completely, to change it there.
+
+![The configurator with a spectrum analyzer: settings on the left, the chart in the middle, the generated C# on the right](../images/configurator.png)
+
+![The configurator reading an example CSV file: two columns chosen draw two lines](../images/configurator-csv.png)
+
+![The configurator with a medical plane of the head phantom and its segmentation](../images/configurator-medical.png)
+
+![The configurator with linked medical charts: three planes and the volume in 3D](../images/configurator-medical-mpr.png)
+
+![The configurator with a spectrum analyzer and its waterfall in 3D, linked to the same measurement](../images/configurator-spectrum-waterfall.png)
+
+![The configurator with a spectrum analyzer whose axes show the frequency in megahertz and the level in dBm](../images/configurator-spectrum-axes.png)
+
+![The configurator with a band, a box and a free line on a spectrum analyzer, each editable by mouse](../images/configurator-annotation-edit.png)
+
+![The live chart of the showroom opened in the configurator: a fixed and a live curve, legend, and the overview below](../images/configurator-live-overview.png)
+
+![The color picker of the configurator: palette, sliders for red, green, blue and opacity](../images/configurator-color-picker.png)
+
+3D scenes take the range and title of each axis, and 3D types options such as the extent of surfaces, height lines on the walls or bubbles sized in screen points, so that the 3D examples of the showroom open in the configurator as they are. A description can hold several charts, each with its own series, axes and interactions, arranged in columns and linked by a group where they share range and cursor. The generated code gets one setup and one view model per chart and a window with all of them.
+
+![Four charts in one description: heatmap, live spectrogram, filled contour and five million points as a density](../images/configurator-several-charts.png)
+
+![The crosshair on a four channel oscilloscope: the value of each channel at the left edge in its color, the time below](../images/crosshair-instrument.png)
+
+![The configurator with a 3D surface and the scene settings: camera, cut plane](../images/configurator-3d.png)

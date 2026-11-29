@@ -40,3 +40,23 @@ Tachyon Charts draws large amounts of data in real time, in WPF and Avalonia, on
 | Downloads: unsigned, how to check them | [downloads.md](downloads.md) |
 
 The complete public API is listed in [`docs/api/`](../api/).
+
+## Features at a glance
+
+- Lines, scatter and density, bubbles, area, band, bars, error bars, stems, histogram, box plot, violin, pie and donut
+- Gantt and time lines: rows in collapsible groups, dependencies, milestones, 100 000 tasks at 60 frames per second
+- Polygons with holes, 10 000 of them at 60 frames per second, and heatmaps cut out to an area
+- Finance: candles and OHLC bars from a thread-safe candle store, a million candles at 60 frames per second, volume in a pane of its own, market profile with point of control and value area
+- Drawing tools: trend line, Fibonacci retracement and extension, channel, pitchfork, Elliott waves, XABCD, head and shoulders and a free brush, fixed to values, saved as JSON
+- Numeric, time, logarithmic and category axes, stacked panes, linked charts, scale breaks and hidden times such as weekends, axes that cross in the origin, charts turned with the X axis down for depth profiles
+- Zoom, pan, crosshair with the values of all series at the pointer, tooltip, lasso selection, measuring cursors, annotations with styled labels (place, size, font, plate, frame, turn along the line, signs and more than 4 000 Material Symbols from the package `Tachyon.Charts.Icons`) and dashed lines, one undo chain for navigation and drawings
+- Several legends per chart, inside or outside the plot, each with its own series; a click switches a series off and on
+- Files larger than memory: column files mapped into memory, a pyramid of extremes built on all cores and kept beside the file, a coarse picture at once with a „Refining“ plate, pages read ahead while panning; recording live values for hours into a ring of files on the disk, the view rolling over billions; CSV (over 1 GB per second) and HDF5 converted once ([large data](large-data.md))
+- Scatter from files: a billion points and more as a density, sorted once into tiles beside the file; wide views from a count grid, narrow ones from the points themselves, a single point far out never lost
+- Maps without the internet: the countries of the world in three levels of detail, Equal Earth, Web Mercator and plain projections, layers of data on top, a reader of ESRI shapefiles, and tiles from a server the application names, with a cache and the notice of their source (package `Tachyon.Charts.Geo`)
+- 3D point clouds from files: a billion points and more, sorted once into pages beside the file; a sample of every page at once, the pages in view onto the GPU as the view needs them
+- Heatmaps and spectrograms from files: rasters of 64k × 64k cells or millions of rows, read through stages built once beside the file that keep the mean or the peaks
+- Digital channels: signals of two levels kept as their changes or as one bit per point, a hundred billion points in a channel, many channels one above the other, no edge lost even of a single point
+- Signal tools without dependencies: FFT, FIR and biquad filters, generators
+- Fonts for title, axes and labels: Roboto in four cuts and Roboto Slab embedded, installed families too, all in one glyph atlas ([fonts](themes.md#fonts))
+- English and German texts, numbers and month names, switchable at runtime
