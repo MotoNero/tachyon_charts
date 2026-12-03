@@ -476,4 +476,22 @@ public sealed class HeatmapSeries : RasterSeries
         field = value?.ToArray();
         Interlocked.Increment(ref _layoutVersion);
     }
+
+    /// <summary>The middle of each visible cell and its value.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        var data = Data;
+        var xEdges = _xEdges;
+        var yEdges = _yEdges;
+        var (xStart, xStep, yStart, yStep) = (_xStart, _xStep, _yStart, _yStep);
+        return CsvExportTable.Grid(
+            data.Width,
+            data.Height,
+            (column, row) => data[column, row],
+            column => xEdges is { } e ? (e[column] + e[column + 1]) / 2 : xStart + ((column + 0.5) * xStep),
+            row => yEdges is { } e ? (e[row] + e[row + 1]) / 2 : yStart + ((row + 0.5) * yStep),
+            XAxis,
+            YAxis);
+    }
 }

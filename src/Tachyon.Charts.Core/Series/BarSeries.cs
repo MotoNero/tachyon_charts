@@ -478,6 +478,30 @@ public sealed class BarSeries : ChartSeries
     }
 
     private readonly record struct Bar(float X, float Y, float Width, float Height);
+
+    /// <summary>The place of each visible bar, its value and its layer.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        var along = IsHorizontal ? YAxis : XAxis;
+        var place = CsvExportTable.AxisCell(along);
+        var rows = _rows;
+        var positions = _positions;
+        return new CsvExportTable(["x", "value", "layer"], row =>
+        {
+            for (var layer = 0; layer < rows.Length; layer++)
+            {
+                for (var i = 0; i < rows[layer].Length; i++)
+                {
+                    var at = positions is { } given && i < given.Length ? given[i] : i;
+                    if (CsvExportTable.IsVisible(along, at))
+                    {
+                        row([place(at), rows[layer][i], layer + 1]);
+                    }
+                }
+            }
+        });
+    }
 }
 
 /// <summary>

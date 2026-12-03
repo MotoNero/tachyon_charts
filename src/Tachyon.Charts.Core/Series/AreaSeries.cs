@@ -275,6 +275,13 @@ public sealed class AreaSeries : RibbonSeries
         Array.Fill(_lower, _baseline);
         AddRibbon(frame, snapshot.X.Span, _lower, snapshot.Y.Span, _fill, mesh, smoothsTop: true);
     }
+
+    /// <summary>The visible points as x and y.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        return CsvExportTable.Points(_source, XAxis, YAxis);
+    }
 }
 
 /// <summary>
@@ -458,6 +465,19 @@ public sealed class StackedAreaSeries : RibbonSeries
     }
 
     private double[][] ReadEdges() => Stack([.. _layers.Select(layer => layer.GetSnapshot().Y.ToArray())], _isPercent);
+
+    /// <summary>The visible points of each layer as x, y and the layer, from 1 at the bottom.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        return new CsvExportTable(["x", "y", "layer"], row =>
+        {
+            for (var i = 0; i < _layers.Count; i++)
+            {
+                CsvExportTable.Points(_layers[i], XAxis, YAxis, "layer", i + 1).WriteRows(row);
+            }
+        });
+    }
 }
 
 /// <summary>
@@ -594,5 +614,16 @@ public sealed class BandSeries : RibbonSeries
 
         AddRibbon(frame, x, lowerOfBoth, firstTop, _firstAboveFill, mesh);
         AddRibbon(frame, x, lowerOfBoth, secondTop, _secondAboveFill, mesh);
+    }
+
+    /// <summary>The visible points of both curves as x, y and the curve, 1 or 2.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        return new CsvExportTable(["x", "y", "curve"], row =>
+        {
+            CsvExportTable.Points(_first, XAxis, YAxis, "curve", 1).WriteRows(row);
+            CsvExportTable.Points(_second, XAxis, YAxis, "curve", 2).WriteRows(row);
+        });
     }
 }

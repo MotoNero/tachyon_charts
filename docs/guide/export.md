@@ -16,7 +16,7 @@ await File.WriteAllBytesAsync("data.csv", await chart.ExportCsvAsync());
 |---|---|
 | PNG | Pixels from the active backend, the resolution is stored in the file |
 | SVG, PDF | Lines and areas as vectors, text and rasters as images of at least 288 dpi |
-| CSV | `series,x,y`, numbers with a dot, visible or selected points |
+| CSV | The visible data of every series under one header: `series`, then the columns of its kind (x and y of lines, value and layer of bars, open to close of candles, name and share of pie slices, x, y and value of heatmap and raster cells); selected points as `series,x,y` |
 
 ## Clipboard and printing
 
@@ -31,7 +31,7 @@ In Avalonia, print with `ExportPdfAsync` and hand the file to the system.
 ## Limits
 
 - Text in SVG and PDF cannot be selected.
-- Bars, areas and rasters have no CSV rows.
+- A CSV holds at most five million rows; a larger view throws an `InvalidOperationException` that asks to zoom in. Lines of large files write their exact values, read from the file.
 - A chart must be visible, otherwise you get an `InvalidOperationException`.
 - SVG and PDF cost one rebuild of the graphics buffers. The display stays identical but can stutter briefly.
 - Many markers without density mode make SVG and PDF large.

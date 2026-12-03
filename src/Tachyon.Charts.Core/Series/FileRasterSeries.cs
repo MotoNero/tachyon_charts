@@ -305,4 +305,28 @@ public sealed class FileRasterSeries : ChartSeries, IDisposable, Overlays.IRefin
             }
         }
     }
+
+    /// <summary>The cells as drawn, about one per pixel, with the middle of each and its value from the file.</summary>
+    /// <returns>The table, or <see langword="null"/> before the first frame.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        var frame = _builtFrame;
+        var values = _values.ToArray();
+        var width = Math.Max((int)frame.Bounds.Width, 1);
+        var height = Math.Max((int)frame.Bounds.Height, 1);
+        if (values.Length != width * height)
+        {
+            return null;
+        }
+
+        var (xOrigin, yOrigin) = (CsvExportTable.Origin(XAxis), CsvExportTable.Origin(YAxis));
+        return CsvExportTable.Grid(
+            width,
+            height,
+            (column, row) => values[(row * width) + column],
+            column => frame.X.ToData(frame.Bounds.X + column + 0.5) + xOrigin,
+            row => frame.Y.ToData(frame.Bounds.Y + row + 0.5) + yOrigin,
+            XAxis,
+            YAxis);
+    }
 }

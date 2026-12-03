@@ -13,4 +13,4 @@ c.AddSeries((x, y) => new BarSeries([[1, 3, 2], [2, 1, 4]], x, y));
 
 Fills can follow a gradient by position or value (`SeriesFill`).
 
-**Limit:** areas and bars have no hit test. Tooltip, lasso and CSV export do not find them.
+**Limit:** areas and bars have no hit test. Tooltip and lasso do not find them; the CSV export writes their values.

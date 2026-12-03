@@ -260,6 +260,30 @@ public sealed class PolygonSeries : ChartSeries, IDisposable
 
         _outline.Add(new Vector2(PolylineStyle.Gap));
     }
+
+    /// <summary>Polygon, ring (0 for the outline, then the holes) and x and y of each corner.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        return new CsvExportTable(["polygon", "ring", "x", "y"], row =>
+        {
+            for (var p = 0; p < _polygons.Length; p++)
+            {
+                var polygon = _polygons[p];
+                object name = polygon.Name.Length == 0 ? p + 1 : polygon.Name;
+                var ring = 0;
+                foreach (var corners in polygon.Holes.Prepend(polygon.Outer))
+                {
+                    for (var i = 0; i < corners.Count; i++)
+                    {
+                        row([name, ring, corners.X[i], corners.Y[i]]);
+                    }
+
+                    ring++;
+                }
+            }
+        });
+    }
 }
 
 /// <summary>Describes polygons.</summary>

@@ -6,21 +6,24 @@ namespace Tachyon.Charts.ThreeD.Rendering;
 
 /// <summary>
 /// Writes the data of a scene that lies inside the axes as CSV, one line per point with object, x, y, z and value:
-/// markers, lines, points, surfaces, meshes, maps, columns, waterfalls, point clouds of up to five million points and
-/// antenna patterns (azimuth, elevation and gain in x, y and z). Volumes and larger clouds stay out: they hold up to
-/// hundreds of millions of values, which no table program opens.
+/// markers, lines, points, surfaces, meshes, maps, columns, waterfalls, point clouds, antenna patterns (azimuth,
+/// elevation and gain in x, y and z), bubbles, the voxels of volumes and the slices of pies (name and value). More than
+/// five million rows ask to narrow the axes instead, as no table program opens hundreds of millions of values.
 /// </summary>
 internal static class SceneCsv
 {
-    /// <summary>The largest cloud that goes into the table.</summary>
-    public const int MostCloudPoints = 5_000_000;
+    /// <summary>The most rows of the table.</summary>
+    public const int MostRows = 5_000_000;
 
     /// <summary>Writes the table.</summary>
     /// <param name="scene">The scene.</param>
     /// <param name="writer">Receives the text.</param>
+    /// <exception cref="InvalidOperationException">The scene shows more than <see cref="MostRows"/> values, or a cloud
+    /// from pages, whose points lie in its file.</exception>
     public static void Write(Scene3D scene, TextWriter writer)
     {
         var area = new Area(scene.XAxis.VisibleRange, scene.YAxis.VisibleRange, scene.ZAxis.VisibleRange);
+        writer = new CountingWriter(writer);
         writer.Write("object,x,y,z,value\r\n");
         var markers = scene.Markers;
         for (var i = 0; i < markers.Count; i++)
@@ -77,6 +80,62 @@ internal static class SceneCsv
         {
             Bubbles(writer, area, "bubbles " + (i + 1).ToString(CultureInfo.InvariantCulture), scene.Bubbles[i]);
         }
+
+        for (var i = 0; i < scene.Volumes.Count; i++)
+        {
+            Volume(writer, area, "volume " + (i + 1).ToString(CultureInfo.InvariantCulture), scene.Volumes[i]);
+        }
+
+        for (var i = 0; i < scene.Pies.Count; i++)
+        {
+            Pie(writer, "pie " + (i + 1).ToString(CultureInfo.InvariantCulture), scene.Pies[i]);
+        }
+    }
+
+    // The value of each voxel at its middle.
+    private static void Volume(TextWriter writer, in Area area, string name, Volume3D volume)
+    {
+        var data = volume.Data;
+        for (var k = 0; k < data.Depth; k++)
+        {
+            var z = Middle(volume.Z, k, data.Depth);
+            for (var r = 0; r < data.Height; r++)
+            {
+                var y = Middle(volume.Y, r, data.Height);
+                for (var c = 0; c < data.Width; c++)
+                {
+                    Row(writer, area, name, new Point3D(Middle(volume.X, c, data.Width), y, z), data[c, r, k]);
+                }
+            }
+        }
+    }
+
+    // A slice has a name and a value, no place in the box.
+    private static void Pie(TextWriter writer, string name, Pie3D pie)
+    {
+        for (var j = 0; j < pie.Values.Count; j++)
+        {
+            Count(writer);
+            writer.Write(Quote(j < pie.Names.Count && pie.Names[j].Length > 0 ? pie.Names[j] : name));
+            writer.Write(",,,,");
+            writer.Write(Number(pie.Values[j]));
+            writer.Write("\r\n");
+        }
+    }
+
+    private static double Middle(DoubleRange range, int index, int count) => range.Min + ((range.Max - range.Min) * (index + 0.5) / count);
+
+    private static string Quote(string text) =>
+        text.AsSpan().IndexOfAny(",\"\r\n") < 0 ? text : '"' + text.Replace("\"", "\"\"", StringComparison.Ordinal) + '"';
+
+    private static void Count(TextWriter writer)
+    {
+        if (writer is CountingWriter counting && ++counting.Rows > MostRows)
+        {
+            throw new InvalidOperationException(string.Create(
+                CultureInfo.InvariantCulture,
+                $"The scene shows more than {MostRows:N0} values; narrow the ranges of its axes or export the data themselves."));
+        }
     }
 
     // The value of a bubble is its own value, or else its diameter.
@@ -119,10 +178,15 @@ internal static class SceneCsv
         }
     }
 
-    // Clouds that still load or are too large for a table stay out.
+    // Clouds that still load stay out; a cloud from pages lies in its file.
     private static void Cloud(TextWriter writer, in Area area, string name, PointCloud3D cloud)
     {
-        if (!cloud.IsLoaded || cloud.Count > MostCloudPoints)
+        if (cloud.Pages is not null)
+        {
+            throw new InvalidOperationException("A cloud from pages lies in its file; export its points from the file, not from the chart.");
+        }
+
+        if (!cloud.IsLoaded)
         {
             return;
         }
@@ -198,6 +262,7 @@ internal static class SceneCsv
             return;
         }
 
+        Count(writer);
         writer.Write(name);
         writer.Write(',');
         writer.Write(Number(place.X));
@@ -211,6 +276,18 @@ internal static class SceneCsv
     }
 
     private static string Number(double value) => value.ToString("R", CultureInfo.InvariantCulture);
+
+    // A writer that counts the rows written through it.
+    private sealed class CountingWriter(TextWriter inner) : TextWriter
+    {
+        public int Rows { get; set; }
+
+        public override System.Text.Encoding Encoding => inner.Encoding;
+
+        public override void Write(char value) => inner.Write(value);
+
+        public override void Write(string? value) => inner.Write(value);
+    }
 
     private readonly record struct Area(DoubleRange X, DoubleRange Y, DoubleRange Z)
     {

@@ -217,6 +217,19 @@ public sealed class SmithSeries : ChartSeries, IDisposable
             commands.DrawPolyline(_buffer, 0, _points.Count, new PolylineStyle((float)(_thickness * frame.DpiScale), _color) { Clip = frame.Bounds });
         }
     }
+
+    /// <summary>Resistance and reactance in ohms of each point.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        return new CsvExportTable(["resistance", "reactance"], row =>
+        {
+            for (var i = 0; i < _resistance.Length; i++)
+            {
+                row([_resistance[i], _reactance[i]]);
+            }
+        });
+    }
 }
 
 /// <summary>The circles and arcs of a Smith chart, with values relative to the reference or in ohms.</summary>

@@ -243,6 +243,10 @@ public sealed class LineSeries<TX, TY> : ChartSeries, IDisposable
     }
 
     private void OnAppearanceChanged() => Interlocked.Increment(ref _appearanceVersion);
+
+    /// <summary>The visible points as x and y.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable() => CsvExportTable.Points(_source, XAxis, YAxis);
 }
 
 /// <summary>

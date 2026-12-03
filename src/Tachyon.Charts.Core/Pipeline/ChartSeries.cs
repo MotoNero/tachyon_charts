@@ -313,6 +313,13 @@ public abstract class ChartSeries(AxisBase xAxis, AxisBase yAxis)
     /// <param name="commands">The open frame.</param>
     /// <param name="frame">The place of the series.</param>
     protected internal abstract void Draw(ICommandList commands, in SeriesFrame frame);
+
+    /// <summary>
+    /// Gets the data of the series as a table for a CSV file, in the visible ranges of its axes where it has a place;
+    /// <see langword="null"/> for a series without data of its own.
+    /// </summary>
+    /// <returns>The table, or <see langword="null"/>.</returns>
+    public virtual CsvExportTable? ToCsvTable() => null;
 }
 
 /// <summary>
@@ -383,6 +390,13 @@ public abstract class DataSeries<TX, TY>(IDataSource<TX, TY> source, AxisBase xA
     /// Requests a new frame after a change of the appearance.
     /// </summary>
     protected void OnAppearanceChanged() => Interlocked.Increment(ref _appearanceVersion);
+
+    /// <summary>The visible points as x and y.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        return CsvExportTable.Points(Source, XAxis, YAxis);
+    }
 }
 
 /// <summary>Where a value label sits at its point.</summary>

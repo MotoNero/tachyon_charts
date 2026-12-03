@@ -337,6 +337,22 @@ public sealed class GanttSeries : ChartSeries
         MeshFringe.Add(_mesh, bottom, left, middle);
         MeshFringe.Add(_mesh, left, top, middle);
     }
+
+    /// <summary>Label, row, start and end of each task.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        var time = CsvExportTable.AxisCell(XAxis);
+        return new CsvExportTable(["task", "row", "start", "end"], row =>
+        {
+            var rows = _data.Rows;
+            for (var i = 0; i < _data.Count; i++)
+            {
+                var task = _data[i];
+                row([task.Label, task.Row >= 0 && task.Row < rows.Count ? rows[task.Row].Name : string.Empty, time(task.Start), time(task.End)]);
+            }
+        });
+    }
 }
 
 /// <summary>Labels in the bars that fit, arrows of the dependencies, and start, end and duration of the task under the pointer.</summary>

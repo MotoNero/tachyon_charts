@@ -1769,6 +1769,7 @@ abstract class Tachyon.Charts.Core.Pipeline.ChartSeries
   protected virtual System.Void TakeSnapshot()
   protected virtual System.Void WriteDiagnostics(Tachyon.Charts.Core.Pipeline.DiagnosticsText text)
   virtual Tachyon.Charts.Core.Axes.ColorAxis ColorAxis { get; }
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
   virtual Tachyon.Charts.Rendering.Rgba8 AccentColor { get; }
 sealed class Tachyon.Charts.Core.Pipeline.ChartSurface
   .ctor(System.Collections.Generic.IReadOnlyList<Tachyon.Charts.Core.Axes.AxisBase> horizontalAxes, System.Collections.Generic.IReadOnlyList<Tachyon.Charts.Core.Layout.LayoutPane> panes, Tachyon.Charts.Rendering.ITextEngine textEngine, Tachyon.Charts.Core.Layout.ChartLayoutOptions options = null)
@@ -1820,6 +1821,12 @@ sealed class Tachyon.Charts.Core.Pipeline.ChartSurfaceStyle : System.IEquatable<
   Tachyon.Charts.Rendering.Rgba8 ZoomRectangleColor { get; set; }
   static Tachyon.Charts.Core.Pipeline.ChartSurfaceStyle Blend(Tachyon.Charts.Core.Pipeline.ChartSurfaceStyle first, Tachyon.Charts.Core.Pipeline.ChartSurfaceStyle second, System.Double amount)
   static Tachyon.Charts.Core.Pipeline.ChartSurfaceStyle Default { get; }
+sealed class Tachyon.Charts.Core.Pipeline.CsvExportTable
+  .ctor(System.Collections.Generic.IReadOnlyList<System.String> columns, System.Action<System.Action<System.Object[]>> writeRows)
+  System.Collections.Generic.IReadOnlyList<System.String> Columns { get; }
+  System.Void WriteRows(System.Action<System.Object[]> row)
+  static System.Int32 MaximumRows
+  static System.String Join(System.Collections.Generic.IReadOnlyList<System.ValueTuple<System.String, Tachyon.Charts.Core.Pipeline.CsvExportTable>> tables)
 abstract class Tachyon.Charts.Core.Pipeline.DataSeries<TX, TY> : Tachyon.Charts.Core.Pipeline.ChartSeries
   Tachyon.Charts.Core.Data.IDataSource<TX, TY> Source { get; }
   protected .ctor(Tachyon.Charts.Core.Data.IDataSource<TX, TY> source, Tachyon.Charts.Core.Axes.AxisBase xAxis, Tachyon.Charts.Core.Axes.AxisBase yAxis)
@@ -1832,6 +1839,7 @@ abstract class Tachyon.Charts.Core.Pipeline.DataSeries<TX, TY> : Tachyon.Charts.
   protected virtual System.Int64 Version { get; }
   protected virtual System.Void CollectPoints(in Tachyon.Charts.Core.Pipeline.SeriesFrame frame, in Tachyon.Charts.Core.HitTesting.SelectionArea area, System.Collections.Generic.List<System.Int64> indices)
   protected virtual System.Void TakeSnapshot()
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
 sealed class Tachyon.Charts.Core.Pipeline.DiagnosticsText
   .ctor()
   System.Int32 Count { get; }
@@ -1962,6 +1970,7 @@ sealed class Tachyon.Charts.Core.Series.AreaSeries : Tachyon.Charts.Core.Series.
   protected virtual System.Void Build(in Tachyon.Charts.Core.Pipeline.SeriesFrame frame, System.Collections.Generic.List<Tachyon.Charts.Rendering.MeshVertex> mesh)
   protected virtual System.Void CollectPoints(in Tachyon.Charts.Core.Pipeline.SeriesFrame frame, in Tachyon.Charts.Core.HitTesting.SelectionArea area, System.Collections.Generic.List<System.Int64> indices)
   protected virtual System.Void CollectValueLabels(Tachyon.Charts.Core.Numerics.DoubleRange x, Tachyon.Charts.Core.Numerics.DoubleRange y, System.Collections.Generic.List<Tachyon.Charts.Core.Pipeline.ValueLabel> labels)
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
   virtual Tachyon.Charts.Rendering.Rgba8 AccentColor { get; }
 sealed class Tachyon.Charts.Core.Series.BandSeries : Tachyon.Charts.Core.Series.RibbonSeries
   .ctor(Tachyon.Charts.Core.Data.IDataSource<System.Double, System.Double> first, Tachyon.Charts.Core.Data.IDataSource<System.Double, System.Double> second, Tachyon.Charts.Core.Axes.AxisBase xAxis, Tachyon.Charts.Core.Axes.AxisBase yAxis)
@@ -1973,6 +1982,7 @@ sealed class Tachyon.Charts.Core.Series.BandSeries : Tachyon.Charts.Core.Series.
   protected virtual System.Void Build(in Tachyon.Charts.Core.Pipeline.SeriesFrame frame, System.Collections.Generic.List<Tachyon.Charts.Rendering.MeshVertex> mesh)
   protected virtual System.Void CollectValueLabels(Tachyon.Charts.Core.Numerics.DoubleRange x, Tachyon.Charts.Core.Numerics.DoubleRange y, System.Collections.Generic.List<Tachyon.Charts.Core.Pipeline.ValueLabel> labels)
   static System.ValueTuple<System.Double[], System.Double[], System.Double[]> InsertCrossings(System.ReadOnlySpan<System.Double> x, System.ReadOnlySpan<System.Double> first, System.ReadOnlySpan<System.Double> second)
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
 enum Tachyon.Charts.Core.Series.BarLayout : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
   Grouped = 0
   Percent = 2
@@ -1996,6 +2006,7 @@ sealed class Tachyon.Charts.Core.Series.BarSeries : Tachyon.Charts.Core.Pipeline
   protected virtual System.Void Prepare(Tachyon.Charts.Rendering.IRenderDevice device, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   static System.ValueTuple<System.Double[][], System.Double[][]> ComputeEnds(System.Collections.Generic.IReadOnlyList<System.Double[]> rows, Tachyon.Charts.Core.Series.BarLayout layout)
   static Tachyon.Charts.Core.Series.BarSeries FromHistogram(Tachyon.Charts.Core.Numerics.Histogram histogram, Tachyon.Charts.Core.Axes.AxisBase xAxis, Tachyon.Charts.Core.Axes.AxisBase yAxis)
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
   virtual Tachyon.Charts.Rendering.Rgba8 AccentColor { get; }
 sealed class Tachyon.Charts.Core.Series.BoxPlotSeries : Tachyon.Charts.Core.Series.SampleSeries
   .ctor(System.Collections.Generic.IReadOnlyList<System.Double[]> samples, Tachyon.Charts.Core.Axes.AxisBase xAxis, Tachyon.Charts.Core.Axes.AxisBase yAxis)
@@ -2031,6 +2042,7 @@ sealed class Tachyon.Charts.Core.Series.CandleSeries : Tachyon.Charts.Core.Pipel
   protected virtual System.Int64 Version { get; }
   protected virtual System.Void Draw(Tachyon.Charts.Rendering.ICommandList commands, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void Prepare(Tachyon.Charts.Rendering.IRenderDevice device, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
   virtual Tachyon.Charts.Rendering.Rgba8 AccentColor { get; }
 enum Tachyon.Charts.Core.Series.CandleStyle : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
   Candles = 0
@@ -2050,6 +2062,7 @@ sealed class Tachyon.Charts.Core.Series.ColumnLineSeries<T> : Tachyon.Charts.Cor
   protected virtual System.Void Draw(Tachyon.Charts.Rendering.ICommandList commands, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void Prepare(Tachyon.Charts.Rendering.IRenderDevice device, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void ReleaseResources()
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
   virtual Tachyon.Charts.Rendering.Rgba8 AccentColor { get; }
 sealed class Tachyon.Charts.Core.Series.ContourSeries : Tachyon.Charts.Core.Series.RasterSeries, System.IDisposable
   .ctor(Tachyon.Charts.Core.Data.HeatmapData data, Tachyon.Charts.Core.Axes.AxisBase xAxis, Tachyon.Charts.Core.Axes.AxisBase yAxis, Tachyon.Charts.Core.Axes.ColorAxis colorAxis)
@@ -2071,6 +2084,7 @@ sealed class Tachyon.Charts.Core.Series.ContourSeries : Tachyon.Charts.Core.Seri
   protected virtual System.Void DisposeCore()
   protected virtual System.Void Draw(Tachyon.Charts.Rendering.ICommandList commands, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void Prepare(Tachyon.Charts.Rendering.IRenderDevice device, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
 sealed class Tachyon.Charts.Core.Series.DigitalSeries : Tachyon.Charts.Core.Pipeline.ChartSeries, System.IDisposable
   .ctor(Tachyon.Charts.Core.Data.IDigitalSource source, Tachyon.Charts.Core.Axes.AxisBase xAxis, Tachyon.Charts.Core.Axes.AxisBase yAxis)
   System.Double High { get; set; }
@@ -2089,6 +2103,7 @@ sealed class Tachyon.Charts.Core.Series.DigitalSeries : Tachyon.Charts.Core.Pipe
   protected virtual System.Void Draw(Tachyon.Charts.Rendering.ICommandList commands, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void Prepare(Tachyon.Charts.Rendering.IRenderDevice device, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void ReleaseResources()
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
   virtual Tachyon.Charts.Rendering.Rgba8 AccentColor { get; }
 sealed class Tachyon.Charts.Core.Series.ErrorBarSeries : Tachyon.Charts.Core.Series.MarkSeries, System.IDisposable
   .ctor(Tachyon.Charts.Core.Data.IDataSource<System.Double, System.Double> source, System.ReadOnlyMemory<System.Double> lower, System.ReadOnlyMemory<System.Double> upper, Tachyon.Charts.Core.Axes.AxisBase xAxis, Tachyon.Charts.Core.Axes.AxisBase yAxis)
@@ -2111,6 +2126,7 @@ sealed class Tachyon.Charts.Core.Series.FileRasterSeries : Tachyon.Charts.Core.P
   protected virtual System.Void Prepare(Tachyon.Charts.Rendering.IRenderDevice device, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void ReleaseResources()
   virtual Tachyon.Charts.Core.Axes.ColorAxis ColorAxis { get; }
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
 static class Tachyon.Charts.Core.Series.FinanceCharts
   static Tachyon.Charts.Core.Fluent.ChartBuilder Candles(Tachyon.Charts.Core.Fluent.ChartBuilder builder, Tachyon.Charts.Core.Data.CandleData data, System.Action<Tachyon.Charts.Core.Series.CandleSeries> configure = null, System.String yAxis = null)
   static Tachyon.Charts.Core.Fluent.ChartBuilder Volume(Tachyon.Charts.Core.Fluent.ChartBuilder builder, Tachyon.Charts.Core.Data.CandleData data, System.String yAxis = null)
@@ -2129,6 +2145,7 @@ sealed class Tachyon.Charts.Core.Series.GanttSeries : Tachyon.Charts.Core.Pipeli
   protected virtual System.Void Draw(Tachyon.Charts.Rendering.ICommandList commands, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void OnPalette(System.ReadOnlySpan<Tachyon.Charts.Rendering.Rgba8> palette)
   protected virtual System.Void Prepare(Tachyon.Charts.Rendering.IRenderDevice device, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
   virtual Tachyon.Charts.Rendering.Rgba8 AccentColor { get; }
 sealed class Tachyon.Charts.Core.Series.HeatmapSeries : Tachyon.Charts.Core.Series.RasterSeries, System.IDisposable
   .ctor(Tachyon.Charts.Core.Data.HeatmapData data, Tachyon.Charts.Core.Axes.AxisBase xAxis, Tachyon.Charts.Core.Axes.AxisBase yAxis, Tachyon.Charts.Core.Axes.ColorAxis colorAxis)
@@ -2154,6 +2171,7 @@ sealed class Tachyon.Charts.Core.Series.HeatmapSeries : Tachyon.Charts.Core.Seri
   protected virtual System.Void Draw(Tachyon.Charts.Rendering.ICommandList commands, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void Prepare(Tachyon.Charts.Rendering.IRenderDevice device, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void TakeSnapshot()
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
 static class Tachyon.Charts.Core.Series.KernelDensity
   static System.Double Bandwidth(System.ReadOnlySpan<System.Double> values)
   static System.Double Estimate(System.ReadOnlySpan<System.Double> values, System.Double bandwidth, System.Double position)
@@ -2179,6 +2197,7 @@ sealed class Tachyon.Charts.Core.Series.LineSeries<TX, TY> : Tachyon.Charts.Core
   protected virtual System.Void Draw(Tachyon.Charts.Rendering.ICommandList commands, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void Prepare(Tachyon.Charts.Rendering.IRenderDevice device, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void ReleaseResources()
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
   virtual Tachyon.Charts.Rendering.Rgba8 AccentColor { get; }
 abstract class Tachyon.Charts.Core.Series.MarkSeries : Tachyon.Charts.Core.Series.RibbonSeries, System.IDisposable
   System.Double Thickness { get; set; }
@@ -2195,6 +2214,7 @@ abstract class Tachyon.Charts.Core.Series.MarkSeries : Tachyon.Charts.Core.Serie
   protected virtual System.Void Draw(Tachyon.Charts.Rendering.ICommandList commands, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void Prepare(Tachyon.Charts.Rendering.IRenderDevice device, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void ReleaseResources()
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
   virtual Tachyon.Charts.Rendering.Rgba8 AccentColor { get; }
 static class Tachyon.Charts.Core.Series.MarketProfiles
   static Tachyon.Charts.Core.Fluent.ChartBuilder VolumeProfile(Tachyon.Charts.Core.Fluent.ChartBuilder builder, Tachyon.Charts.Core.Data.CandleData data, System.Action<Tachyon.Charts.Core.Series.VolumeProfileSeries> configure = null, System.String yAxis = null)
@@ -2218,6 +2238,7 @@ sealed class Tachyon.Charts.Core.Series.ParallelCoordinatesSeries : Tachyon.Char
   protected virtual System.Void OnPalette(System.ReadOnlySpan<Tachyon.Charts.Rendering.Rgba8> palette)
   protected virtual System.Void Prepare(Tachyon.Charts.Rendering.IRenderDevice device, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void ReleaseResources()
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
   virtual Tachyon.Charts.Rendering.Rgba8 AccentColor { get; }
 static class Tachyon.Charts.Core.Series.PieCharts
   static Tachyon.Charts.Core.Fluent.ChartBuilder Pie(Tachyon.Charts.Core.Fluent.ChartBuilder builder, System.Collections.Generic.IReadOnlyList<System.Double> values, System.Collections.Generic.IReadOnlyList<System.String> names = null, System.Action<Tachyon.Charts.Core.Series.PieSeries> configure = null)
@@ -2249,6 +2270,7 @@ sealed class Tachyon.Charts.Core.Series.PieSeries : Tachyon.Charts.Core.Pipeline
   protected virtual System.Void Draw(Tachyon.Charts.Rendering.ICommandList commands, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void OnPalette(System.ReadOnlySpan<Tachyon.Charts.Rendering.Rgba8> palette)
   protected virtual System.Void Prepare(Tachyon.Charts.Rendering.IRenderDevice device, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
   virtual Tachyon.Charts.Rendering.Rgba8 AccentColor { get; }
 sealed class Tachyon.Charts.Core.Series.PointDensitySeries : Tachyon.Charts.Core.Pipeline.ChartSeries, System.IDisposable
   .ctor(Tachyon.Charts.Core.Data.PointTiles tiles, Tachyon.Charts.Core.Axes.AxisBase xAxis, Tachyon.Charts.Core.Axes.AxisBase yAxis, Tachyon.Charts.Core.Axes.ColorAxis colorAxis)
@@ -2265,6 +2287,7 @@ sealed class Tachyon.Charts.Core.Series.PointDensitySeries : Tachyon.Charts.Core
   protected virtual System.Void Prepare(Tachyon.Charts.Rendering.IRenderDevice device, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void ReleaseResources()
   virtual Tachyon.Charts.Core.Axes.ColorAxis ColorAxis { get; }
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
 static class Tachyon.Charts.Core.Series.PolarChart
   static System.ValueTuple<Tachyon.Charts.Core.Pipeline.ChartSurface, Tachyon.Charts.Core.Axes.NumericAxis, Tachyon.Charts.Core.Axes.NumericAxis> Create(Tachyon.Charts.Rendering.ITextEngine textEngine, Tachyon.Charts.Core.Numerics.DoubleRange range, System.Collections.Generic.IReadOnlyList<System.String> spokes = null)
 static class Tachyon.Charts.Core.Series.PolarCharts
@@ -2301,6 +2324,7 @@ sealed class Tachyon.Charts.Core.Series.PolarSeries : Tachyon.Charts.Core.Pipeli
   protected virtual System.Void Prepare(Tachyon.Charts.Rendering.IRenderDevice device, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void ReleaseResources()
   static Tachyon.Charts.Core.Series.PolarSeries Radar(System.Double[] values, Tachyon.Charts.Core.Axes.AxisBase xAxis, Tachyon.Charts.Core.Axes.AxisBase yAxis)
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
   virtual Tachyon.Charts.Rendering.Rgba8 AccentColor { get; }
 static class Tachyon.Charts.Core.Series.PolygonCharts
   static Tachyon.Charts.Core.Fluent.ChartBuilder Polygons(Tachyon.Charts.Core.Fluent.ChartBuilder builder, System.Collections.Generic.IReadOnlyList<Tachyon.Charts.Core.Data.Polygon> polygons, System.Action<Tachyon.Charts.Core.Series.PolygonSeries> configure = null)
@@ -2319,6 +2343,7 @@ sealed class Tachyon.Charts.Core.Series.PolygonSeries : Tachyon.Charts.Core.Pipe
   protected virtual System.Void OnPalette(System.ReadOnlySpan<Tachyon.Charts.Rendering.Rgba8> palette)
   protected virtual System.Void Prepare(Tachyon.Charts.Rendering.IRenderDevice device, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void ReleaseResources()
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
   virtual Tachyon.Charts.Rendering.Rgba8 AccentColor { get; }
 sealed class Tachyon.Charts.Core.Series.PositionGradientFill : Tachyon.Charts.Core.Series.SeriesFill, System.IEquatable<Tachyon.Charts.Core.Series.PositionGradientFill>, System.IEquatable<Tachyon.Charts.Core.Series.SeriesFill>
   .ctor(Tachyon.Charts.Rendering.Rgba8 Top, Tachyon.Charts.Rendering.Rgba8 Bottom)
@@ -2364,6 +2389,7 @@ abstract class Tachyon.Charts.Core.Series.SampleSeries : Tachyon.Charts.Core.Ser
   protected virtual System.Int64 Version { get; }
   protected virtual System.ReadOnlyMemory<System.Double> ReadX()
   protected virtual System.Void CollectValueLabels(Tachyon.Charts.Core.Numerics.DoubleRange x, Tachyon.Charts.Core.Numerics.DoubleRange y, System.Collections.Generic.List<Tachyon.Charts.Core.Pipeline.ValueLabel> labels)
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
 enum Tachyon.Charts.Core.Series.ScatterMode : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
   Auto = 0
   Density = 2
@@ -2433,6 +2459,7 @@ sealed class Tachyon.Charts.Core.Series.SmithSeries : Tachyon.Charts.Core.Pipeli
   protected virtual System.Void OnPalette(System.ReadOnlySpan<Tachyon.Charts.Rendering.Rgba8> palette)
   protected virtual System.Void Prepare(Tachyon.Charts.Rendering.IRenderDevice device, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void ReleaseResources()
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
   virtual Tachyon.Charts.Rendering.Rgba8 AccentColor { get; }
 sealed class Tachyon.Charts.Core.Series.SolidFill : Tachyon.Charts.Core.Series.SeriesFill, System.IEquatable<Tachyon.Charts.Core.Series.SeriesFill>, System.IEquatable<Tachyon.Charts.Core.Series.SolidFill>
   .ctor(Tachyon.Charts.Rendering.Rgba8 Color)
@@ -2458,6 +2485,7 @@ sealed class Tachyon.Charts.Core.Series.SpectrogramSeries : Tachyon.Charts.Core.
   protected virtual System.Void DisposeCore()
   protected virtual System.Void Draw(Tachyon.Charts.Rendering.ICommandList commands, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void Prepare(Tachyon.Charts.Rendering.IRenderDevice device, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
 sealed class Tachyon.Charts.Core.Series.StackedAreaSeries : Tachyon.Charts.Core.Series.RibbonSeries
   .ctor(System.Collections.Generic.IReadOnlyList<Tachyon.Charts.Core.Data.IDataSource<System.Double, System.Double>> layers, Tachyon.Charts.Core.Axes.AxisBase xAxis, Tachyon.Charts.Core.Axes.AxisBase yAxis)
   System.Boolean IsPercent { get; set; }
@@ -2468,6 +2496,7 @@ sealed class Tachyon.Charts.Core.Series.StackedAreaSeries : Tachyon.Charts.Core.
   protected virtual System.Void Build(in Tachyon.Charts.Core.Pipeline.SeriesFrame frame, System.Collections.Generic.List<Tachyon.Charts.Rendering.MeshVertex> mesh)
   protected virtual System.Void CollectValueLabels(Tachyon.Charts.Core.Numerics.DoubleRange x, Tachyon.Charts.Core.Numerics.DoubleRange y, System.Collections.Generic.List<Tachyon.Charts.Core.Pipeline.ValueLabel> labels)
   static System.Double[][] Stack(System.Collections.Generic.IReadOnlyList<System.Double[]> layers, System.Boolean isPercent)
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
 sealed class Tachyon.Charts.Core.Series.StemSeries : Tachyon.Charts.Core.Series.MarkSeries, System.IDisposable
   .ctor(Tachyon.Charts.Core.Data.IDataSource<System.Double, System.Double> source, Tachyon.Charts.Core.Axes.AxisBase xAxis, Tachyon.Charts.Core.Axes.AxisBase yAxis)
   System.Double Baseline { get; set; }
@@ -2490,6 +2519,7 @@ sealed class Tachyon.Charts.Core.Series.SweepSeries : Tachyon.Charts.Core.Pipeli
   protected virtual System.Void OnPalette(System.ReadOnlySpan<Tachyon.Charts.Rendering.Rgba8> palette)
   protected virtual System.Void Prepare(Tachyon.Charts.Rendering.IRenderDevice device, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void ReleaseResources()
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
   virtual Tachyon.Charts.Rendering.Rgba8 AccentColor { get; }
 sealed class Tachyon.Charts.Core.Series.TernaryGridOverlay : Tachyon.Charts.Core.Overlays.ChartOverlay
   .ctor(System.String labelA, System.String labelB, System.String labelC)
@@ -2509,6 +2539,7 @@ sealed class Tachyon.Charts.Core.Series.TernarySeries : Tachyon.Charts.Core.Seri
   protected virtual System.Void Build(in Tachyon.Charts.Core.Pipeline.SeriesFrame frame, System.Collections.Generic.List<Tachyon.Charts.Rendering.MeshVertex> mesh)
   protected virtual System.Void CollectValueLabels(Tachyon.Charts.Core.Numerics.DoubleRange x, Tachyon.Charts.Core.Numerics.DoubleRange y, System.Collections.Generic.List<Tachyon.Charts.Core.Pipeline.ValueLabel> labels)
   protected virtual System.Void OnPalette(System.ReadOnlySpan<Tachyon.Charts.Rendering.Rgba8> palette)
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
 sealed class Tachyon.Charts.Core.Series.ValueGradientFill : Tachyon.Charts.Core.Series.SeriesFill, System.IEquatable<Tachyon.Charts.Core.Series.SeriesFill>, System.IEquatable<Tachyon.Charts.Core.Series.ValueGradientFill>
   .ctor(Tachyon.Charts.Core.Colors.Colormap Colormap, Tachyon.Charts.Core.Numerics.DoubleRange Range)
   Tachyon.Charts.Core.Colors.Colormap Colormap { get; set; }
@@ -2542,6 +2573,7 @@ sealed class Tachyon.Charts.Core.Series.VolumeSeries : Tachyon.Charts.Core.Pipel
   protected virtual System.Int64 Version { get; }
   protected virtual System.Void Draw(Tachyon.Charts.Rendering.ICommandList commands, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
   protected virtual System.Void Prepare(Tachyon.Charts.Rendering.IRenderDevice device, in Tachyon.Charts.Core.Pipeline.SeriesFrame frame)
+  virtual Tachyon.Charts.Core.Pipeline.CsvExportTable ToCsvTable()
   virtual Tachyon.Charts.Rendering.Rgba8 AccentColor { get; }
 sealed class Tachyon.Charts.Core.Themes.AnimationTokens : System.IEquatable<Tachyon.Charts.Core.Themes.AnimationTokens>
   .ctor()

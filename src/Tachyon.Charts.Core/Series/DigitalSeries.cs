@@ -363,4 +363,30 @@ public sealed class DigitalSeries : ChartSeries, IDisposable, Overlays.IRefining
         field = value;
         Interlocked.Increment(ref _appearanceVersion);
     }
+
+    /// <summary>X and level (1 high, 0 low) at the start of the view and at each change.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        var source = _source;
+        var place = CsvExportTable.AxisCell(XAxis);
+        return new CsvExportTable(["x", "level"], row =>
+        {
+            if (source.Count == 0 || !(source.XStep > 0))
+            {
+                return;
+            }
+
+            var range = XAxis.VisibleRange;
+            var origin = CsvExportTable.Origin(XAxis);
+            var low = Math.Min(range.Min, range.Max) + origin;
+            var high = Math.Max(range.Min, range.Max) + origin;
+            var first = Math.Max(0, (long)Math.Ceiling((low - source.XStart) / source.XStep));
+            var end = Math.Min(source.Count, (long)Math.Floor((high - source.XStart) / source.XStep) + 1);
+            for (var i = first; i >= 0 && i < end; i = source.NextChange(i + 1, end))
+            {
+                row([place(source.XStart + (i * source.XStep)), source.LevelAt(i) ? 1 : 0]);
+            }
+        });
+    }
 }

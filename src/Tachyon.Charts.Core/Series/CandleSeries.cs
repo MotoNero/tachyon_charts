@@ -258,6 +258,33 @@ public sealed class CandleSeries : ChartSeries
         AddRectangle(_mesh, center - half, open - (line / 2), center, open + (line / 2), look.Line);
         AddRectangle(_mesh, center, close - (line / 2), center + half, close + (line / 2), look.Line);
     }
+
+    /// <summary>Time, open, high, low, close and volume of each visible candle.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        return CandleTable(_data, XAxis, withPrices: true);
+    }
+
+    /// <summary>The visible candles as a table: time and the prices and volume, or time and volume.</summary>
+    internal static CsvExportTable CandleTable(CandleData data, AxisBase xAxis, bool withPrices)
+    {
+        var time = CsvExportTable.AxisCell(xAxis);
+        IReadOnlyList<string> columns = withPrices ? ["x", "open", "high", "low", "close", "volume"] : ["x", "volume"];
+        return new CsvExportTable(columns, row =>
+        {
+            for (var i = 0; i < data.Count; i++)
+            {
+                var candle = data[i];
+                if (CsvExportTable.IsVisible(xAxis, candle.Time))
+                {
+                    row(withPrices
+                        ? [time(candle.Time), candle.Open, candle.High, candle.Low, candle.Close, candle.Volume]
+                        : [time(candle.Time), candle.Volume]);
+                }
+            }
+        });
+    }
 }
 
 /// <summary>The volume of each period as a bar from zero, in the colors of its candle. Usually in a pane below the candles.</summary>
@@ -355,6 +382,13 @@ public sealed class VolumeSeries : ChartSeries
     /// <inheritdoc />
     protected internal override void Draw(ICommandList commands, in SeriesFrame frame) =>
         commands.FillMesh(CollectionsMarshal.AsSpan(_mesh), frame.Bounds);
+
+    /// <summary>Time and volume of each visible candle.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        return CandleSeries.CandleTable(_data, XAxis, withPrices: false);
+    }
 }
 
 /// <summary>Groups the visible candles into pixel columns. Runs per frame without allocations once the list has grown.</summary>

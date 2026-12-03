@@ -421,4 +421,51 @@ public sealed class ColumnLineSeries<T> : ChartSeries, IDisposable, Overlays.IRe
 
         return end - start >= WholeBlocks ? _pyramid.QueryBlocks(start, end) : _pyramid.Query(start, end);
     }
+
+    /// <summary>
+    /// The visible values as x and y, read from the file: every value, not the extremes drawn per pixel. More than
+    /// <see cref="CsvExportTable.MaximumRows"/> ask to zoom in.
+    /// </summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        var source = _source;
+        var range = XAxis.VisibleRange;
+        var origin = CsvExportTable.Origin(XAxis);
+        var count = source.Count;
+        long first = 0;
+        long end = 0;
+        if (count > 0 && source.XStep > 0)
+        {
+            first = (long)Math.Clamp(Math.Ceiling((Math.Min(range.Min, range.Max) + origin - source.XStart) / source.XStep), 0, count);
+            end = (long)Math.Clamp(Math.Floor((Math.Max(range.Min, range.Max) + origin - source.XStart) / source.XStep) + 1, first, count);
+        }
+
+        var x = CsvExportTable.AxisCell(XAxis);
+        return new CsvExportTable(["x", "y"], row =>
+        {
+            if (end - first > CsvExportTable.MaximumRows)
+            {
+                throw new InvalidOperationException(string.Create(
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    $"The chart shows more than {CsvExportTable.MaximumRows:N0} rows; zoom in to export fewer at once."));
+            }
+
+            for (var at = first; at < end;)
+            {
+                var values = source.Read(at, (int)Math.Min(end - at, 1 << 20)).ToArray();
+                if (values.Length == 0)
+                {
+                    break;
+                }
+
+                for (var i = 0; i < values.Length; i++)
+                {
+                    row([x(source.XStart + ((at + i) * source.XStep)), double.CreateTruncating(values[i])]);
+                }
+
+                at += values.Length;
+            }
+        });
+    }
 }

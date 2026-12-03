@@ -117,6 +117,19 @@ public sealed class TernarySeries : MarkSeries
             }
         }
     }
+
+    /// <summary>The three parts a, b and c of each point.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        return new CsvExportTable(["a", "b", "c"], row =>
+        {
+            for (var i = 0; i < _a.Length; i++)
+            {
+                row([_a[i], _b[i], _c[i]]);
+            }
+        });
+    }
 }
 
 /// <summary>The triangle of a ternary diagram with lines every 20 percent.</summary>
@@ -386,6 +399,26 @@ public sealed class ParallelCoordinatesSeries : ChartSeries, IDisposable
         }
 
         return true;
+    }
+
+    /// <summary>One column per measure, one row per record.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        var names = Enumerable.Range(1, _columns.Length).Select(i => "measure " + i.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        return new CsvExportTable(names, row =>
+        {
+            for (var r = 0; r < _rows; r++)
+            {
+                var values = new object?[_columns.Length];
+                for (var c = 0; c < _columns.Length; c++)
+                {
+                    values[c] = _columns[c][r];
+                }
+
+                row(values);
+            }
+        });
     }
 }
 

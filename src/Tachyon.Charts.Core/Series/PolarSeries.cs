@@ -336,6 +336,19 @@ public sealed class PolarSeries : ChartSeries, IDisposable
         var d = new MeshVertex(point + new Vector2(-MarkerRadius, 0), _color);
         _mesh.AddRange([a, b, c, a, c, d]);
     }
+
+    /// <summary>Angle and radius of each point.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        return new CsvExportTable(["angle", "radius"], row =>
+        {
+            for (var i = 0; i < _angles.Length; i++)
+            {
+                row([_angles[i], _values[i]]);
+            }
+        });
+    }
 }
 
 /// <summary>

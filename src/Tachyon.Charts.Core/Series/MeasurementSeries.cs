@@ -163,6 +163,13 @@ public abstract class MarkSeries : RibbonSeries, IDisposable
         _areHeadsDirty = true;
         GC.SuppressFinalize(this);
     }
+
+    /// <summary>The visible points as x and y.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        return CsvExportTable.Points(_source, XAxis, YAxis);
+    }
 }
 
 /// <summary>Vertical lines from a baseline to each value, with a head. Typical for spectra.</summary>

@@ -213,6 +213,26 @@ public abstract class SampleSeries : RibbonSeries
         var height = Math.Max((float)Math.Round(bottom) - y, thickness);
         MeshShapes.AddRoundedRectangle(mesh, x, y, width, height, 0, frame.Bounds, new SolidFill(_lineColor), 0);
     }
+
+    /// <summary>The place of each visible group and each of its values.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        var place = CsvExportTable.AxisCell(XAxis);
+        return new CsvExportTable(["x", "value"], row =>
+        {
+            for (var group = 0; group < _samples.Length; group++)
+            {
+                if (CsvExportTable.IsVisible(XAxis, group))
+                {
+                    foreach (var value in _samples[group])
+                    {
+                        row([place(group), value]);
+                    }
+                }
+            }
+        });
+    }
 }
 
 /// <summary>

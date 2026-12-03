@@ -239,4 +239,28 @@ public sealed class SweepData
     }
 
     private void Touch() => Interlocked.Increment(ref _version);
+
+    /// <summary>Hands the samples of a channel to <paramref name="take"/>, the oldest first.</summary>
+    internal void ForEachSample(int channel, Action<double, float> take)
+    {
+        double[] times;
+        float[] values;
+        lock (_gate)
+        {
+            var first = ((_next - _count) % Capacity + Capacity) % Capacity;
+            times = new double[_count];
+            values = new float[_count];
+            for (var i = 0; i < _count; i++)
+            {
+                var slot = (first + i) % Capacity;
+                times[i] = _times[slot];
+                values[i] = _values[(slot * Channels) + channel];
+            }
+        }
+
+        for (var i = 0; i < times.Length; i++)
+        {
+            take(times[i], values[i]);
+        }
+    }
 }

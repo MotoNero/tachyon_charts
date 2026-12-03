@@ -401,4 +401,20 @@ public sealed class ContourSeries : RasterSeries
     }
 
     private void Touch() => Interlocked.Increment(ref _layoutVersion);
+
+    /// <summary>The middle of each visible cell and its value.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        var data = Data;
+        var (xStart, xStep, yStart, yStep) = (_xStart, _xStep, _yStart, _yStep);
+        return CsvExportTable.Grid(
+            data.Width,
+            data.Height,
+            (column, row) => data[column, row],
+            column => xStart + ((column + 0.5) * xStep),
+            row => yStart + ((row + 0.5) * yStep),
+            XAxis,
+            YAxis);
+    }
 }

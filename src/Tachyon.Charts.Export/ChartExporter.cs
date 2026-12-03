@@ -98,14 +98,17 @@ public static class ChartExporter
     }
 
     /// <summary>
-    /// Writes the visible or the given points as CSV: a header, then the series, X and Y of each point.
-    /// Numbers use a dot, so that every program reads them alike. Series without points of their own, such
-    /// as bars and rasters, have no rows. A series with a table of its own (<see cref="ICsvExport"/>), such as
-    /// a 3D chart, writes that table instead. Safe from any thread: it reads the state of the last frame.
+    /// Writes the visible data of the chart as CSV: a header over all series, then a row per value with the name of
+    /// the series and the columns of its kind, such as x and y of lines, value and layer of bars, open, high, low and
+    /// close of candles, or the cells of heatmaps (<see cref="ChartSeries.ToCsvTable"/>). Given points write the
+    /// series, X and Y of each of them. Numbers use a dot, so that every program reads them alike. A series with a
+    /// table of its own (<see cref="ICsvExport"/>), such as a 3D chart, writes that table instead. Safe from any
+    /// thread: it reads the state of the last frame.
     /// </summary>
     /// <param name="chart">The chart.</param>
-    /// <param name="selection">The points, or <see langword="null"/> for all in the visible area.</param>
+    /// <param name="selection">The points, or <see langword="null"/> for all data in the visible ranges.</param>
     /// <returns>The file as UTF-8.</returns>
+    /// <exception cref="InvalidOperationException">The chart shows more than <see cref="CsvExportTable.MaximumRows"/> rows.</exception>
     public static byte[] ToCsv(ChartSurface chart, IReadOnlyList<SeriesSelection>? selection = null)
     {
         ArgumentNullException.ThrowIfNull(chart);
@@ -116,7 +119,21 @@ public static class ChartExporter
             return Encoding.UTF8.GetBytes(writer.ToString());
         }
 
-        selection ??= SelectVisible(chart);
+        if (selection is null)
+        {
+            // The visible data of every series as a table of its kind, under one header.
+            var tables = new List<(string Series, CsvExportTable Table)>();
+            foreach (var series in chart.Series)
+            {
+                if (series.ToCsvTable() is { } own)
+                {
+                    tables.Add((series.Name ?? string.Empty, own));
+                }
+            }
+
+            return Encoding.UTF8.GetBytes(CsvExportTable.Join(tables));
+        }
+
         var text = new StringBuilder("series,x,y\r\n");
         foreach (var (series, x, y) in chart.ReadPoints(selection))
         {
@@ -126,23 +143,6 @@ public static class ChartExporter
         }
 
         return Encoding.UTF8.GetBytes(text.ToString());
-    }
-
-    private static IReadOnlyList<SeriesSelection> SelectVisible(ChartSurface chart)
-    {
-        if (chart.CurrentLayout is not { } layout)
-        {
-            return [];
-        }
-
-        var area = layout.PlotArea;
-        return chart.SelectPoints(
-        [
-            new Vector2((float)area.X, (float)area.Y),
-            new Vector2((float)area.Right, (float)area.Y),
-            new Vector2((float)area.Right, (float)area.Bottom),
-            new Vector2((float)area.X, (float)area.Bottom),
-        ]);
     }
 
     private static string Number(double value) => value.ToString("R", CultureInfo.InvariantCulture);

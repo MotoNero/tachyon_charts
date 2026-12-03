@@ -229,4 +229,28 @@ public sealed class SpectrogramSeries : RasterSeries
         field = value;
         Interlocked.Increment(ref _layoutVersion);
     }
+
+    /// <summary>The middle of each visible column, the number of the row since the start and the value.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        var data = Data;
+        var (xStart, xStep) = (_xStart, _xStep);
+        var place = CsvExportTable.AxisCell(XAxis);
+        return new CsvExportTable(["x", "row", "value"], row =>
+        {
+            var total = data.TotalRows;
+            for (var r = Math.Max(total - data.Rows, 0); r < total; r++)
+            {
+                for (var c = 0; c < data.Columns; c++)
+                {
+                    var middle = xStart + ((c + 0.5) * xStep);
+                    if (CsvExportTable.IsVisible(XAxis, middle) && data.TryRead(r, c, out var value))
+                    {
+                        row([place(middle), r, (double)value]);
+                    }
+                }
+            }
+        });
+    }
 }

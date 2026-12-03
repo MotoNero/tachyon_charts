@@ -197,6 +197,13 @@ public sealed class SweepSeries : ChartSeries, IDisposable
             isOpen = true;
         }
     }
+
+    /// <summary>Time and value of the channel.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        return new CsvExportTable(["x", "y"], row => _data.ForEachSample(_channel, (time, value) => row([time, (double)value])));
+    }
 }
 
 /// <summary>Describes monitor displays.</summary>

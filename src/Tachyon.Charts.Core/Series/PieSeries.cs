@@ -465,6 +465,21 @@ public sealed class PieSeries : ChartSeries
 
         private static bool Counts(double value) => double.IsFinite(value) && value > 0;
     }
+
+    /// <summary>Name, value and share of each slice.</summary>
+    /// <returns>The table.</returns>
+    public override CsvExportTable? ToCsvTable()
+    {
+        var slices = Current;
+        return new CsvExportTable(["name", "value", "share"], row =>
+        {
+            for (var i = 0; i < slices.Values.Length; i++)
+            {
+                var value = slices.Values[i];
+                row([i < slices.Names.Length ? slices.Names[i] : string.Empty, value, slices.Total > 0 ? value / slices.Total : 0.0]);
+            }
+        });
+    }
 }
 
 /// <summary>
