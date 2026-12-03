@@ -381,8 +381,9 @@ public sealed class DigitalSeries : ChartSeries, IDisposable, Overlays.IRefining
             var origin = CsvExportTable.Origin(XAxis);
             var low = Math.Min(range.Min, range.Max) + origin;
             var high = Math.Max(range.Min, range.Max) + origin;
-            var first = Math.Max(0, (long)Math.Ceiling((low - source.XStart) / source.XStep));
-            var end = Math.Min(source.Count, (long)Math.Floor((high - source.XStart) / source.XStep) + 1);
+            var all = XAxis.IsAutoRange;
+            var first = all ? 0 : Math.Max(0, (long)Math.Ceiling((low - source.XStart) / source.XStep));
+            var end = all ? source.Count : Math.Min(source.Count, (long)Math.Floor((high - source.XStart) / source.XStep) + 1);
             for (var i = first; i >= 0 && i < end; i = source.NextChange(i + 1, end))
             {
                 row([place(source.XStart + (i * source.XStep)), source.LevelAt(i) ? 1 : 0]);

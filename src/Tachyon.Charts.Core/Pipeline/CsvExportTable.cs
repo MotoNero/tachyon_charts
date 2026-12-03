@@ -106,6 +106,12 @@ public sealed class CsvExportTable(IReadOnlyList<string> columns, Action<Action<
     /// <summary>Whether a value of the data lies in the visible range of an axis; a time axis counts from its origin.</summary>
     internal static bool IsVisible(AxisBase axis, double value)
     {
+        // An axis with an automatic range shows all data, even before a frame has fitted it.
+        if (axis.IsAutoRange)
+        {
+            return true;
+        }
+
         var range = axis.VisibleRange;
         var at = axis is DateTimeAxis time ? value - time.OriginTicks : value;
         return at >= Math.Min(range.Min, range.Max) && at <= Math.Max(range.Min, range.Max);

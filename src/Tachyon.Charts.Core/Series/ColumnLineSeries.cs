@@ -435,7 +435,12 @@ public sealed class ColumnLineSeries<T> : ChartSeries, IDisposable, Overlays.IRe
         var count = source.Count;
         long first = 0;
         long end = 0;
-        if (count > 0 && source.XStep > 0)
+        if (XAxis.IsAutoRange)
+        {
+            // An axis with an automatic range shows every row.
+            end = count;
+        }
+        else if (count > 0 && source.XStep > 0)
         {
             first = (long)Math.Clamp(Math.Ceiling((Math.Min(range.Min, range.Max) + origin - source.XStart) / source.XStep), 0, count);
             end = (long)Math.Clamp(Math.Floor((Math.Max(range.Min, range.Max) + origin - source.XStart) / source.XStep) + 1, first, count);
