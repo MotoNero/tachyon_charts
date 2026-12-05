@@ -64,9 +64,10 @@ internal sealed class AxisLabels3D(Scene3D scene) : ChartOverlay
         }
 
         // The first element whose colors stand for values shows their scale; found again only after a change.
-        if (_scaleStamp != scene.Version)
+        var stamp = scene.Version + CompleteClouds(scene);
+        if (_scaleStamp != stamp)
         {
-            _scaleStamp = scene.Version;
+            _scaleStamp = stamp;
             _scale = ColorScaleOf(scene);
         }
 
@@ -125,13 +126,26 @@ internal sealed class AxisLabels3D(Scene3D scene) : ChartOverlay
 
         foreach (var cloud in scene.Clouds)
         {
-            if (cloud is { HeightColors: { } colors, Pages: { } pages })
+            // The height of a cloud from pages is known once its pages are.
+            if (cloud is { HeightColors: { } colors, Pages: { IsComplete: true } pages })
             {
                 return ScaleOf(colors, new DoubleRange(pages.Low.Z, pages.High.Z), height);
             }
         }
 
         return null;
+    }
+
+    // The clouds whose pages have arrived: their scale shows from then on. A loop, as this runs every frame.
+    private static int CompleteClouds(Scene3D scene)
+    {
+        var count = 0;
+        foreach (var cloud in scene.Clouds)
+        {
+            count += cloud.Pages is { IsComplete: true } ? 1 : 0;
+        }
+
+        return count;
     }
 
     private static ColorScale3D? ScaleOf(Core.Colors.Colormap colormap, DoubleRange range, string? title)
