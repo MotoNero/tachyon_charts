@@ -67,10 +67,7 @@ public sealed class ChartGroup
         }
 
         var axis = chart.HorizontalAxes[0];
-        if (SynchronizesRange && !_range.IsEmpty)
-        {
-            axis.VisibleRange = _range;
-        }
+        Adopt(axis);
 
         _members.Add(new Member(chart, axis) { Stamp = axis.Version });
         chart.Group = this;
@@ -91,10 +88,7 @@ public sealed class ChartGroup
             return;
         }
 
-        if (SynchronizesRange && !_range.IsEmpty)
-        {
-            axis.VisibleRange = _range;
-        }
+        Adopt(axis);
 
         _members.Add(new Member(chart, axis) { Stamp = axis.Version, SharesAxisWidth = false });
         chart.Group = this;
@@ -233,6 +227,25 @@ public sealed class ChartGroup
                     overlay.Hide();
                 }
             });
+        }
+    }
+
+    // A chart that joins shows what the group shows: the range of the last change, or the fixed range of the first chart.
+    private void Adopt(AxisBase axis)
+    {
+        if (!SynchronizesRange)
+        {
+            return;
+        }
+
+        if (_range.IsEmpty && _members.Count > 0 && !_members[0].Axis.IsAutoRange)
+        {
+            _range = _members[0].Axis.VisibleRange;
+        }
+
+        if (!_range.IsEmpty)
+        {
+            axis.VisibleRange = _range;
         }
     }
 

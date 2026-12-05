@@ -333,7 +333,7 @@ public sealed class ConfiguratorSession
             ?
             [
                 Field("Charts", new("columns", "Columns", ParameterKind.Integer, 1.0) { Minimum = 1, Maximum = 6, Description = "The charts of the description fill the rows from left to right." }, () => (double)Math.Max(1, _root.Columns), value => _root.Columns = (int)(double)value, structural: true),
-                Field("Charts", new("linked", "Linked: zoom and crosshair", ParameterKind.Flag, false) { Description = "All charts in one group: zooming one moves the others, and the crosshair shows in all. The group of each chart stays under Chart." }, () => AllInOneGroup, value => LinkAll((bool)value), structural: true),
+                Field("Charts", new("linked", "Linked: zoom and crosshair", ParameterKind.Flag, false) { Description = "All charts in one group: zooming one moves the others, the crosshair shows in all, and an interaction switched on or off applies to all of them. The group of each chart stays under Chart." }, () => AllInOneGroup, value => LinkAll((bool)value), structural: true),
             ]
             : Array.Empty<FieldModel>(),
         Field(ChartName, new("title", TitleName, ParameterKind.Text, string.Empty), () => _edited.Title, value => _edited.Title = (string)value),
@@ -1017,12 +1017,34 @@ public sealed class ConfiguratorSession
         }
     }
 
+    // In a group an interaction is switched for every chart of it, so that it works in all of them, as zoom and
+    // crosshair do; charts with interactions of their own keep theirs.
     private void Toggle(ModifierInfo info, bool on)
     {
-        _edited.Modifiers.RemoveAll(modifier => modifier.Type == info.Id);
-        if (on)
+        foreach (var chart in Linked(_edited))
         {
-            _edited.Modifiers.Add(new ModifierSpec { Type = info.Id });
+            chart.Modifiers.RemoveAll(modifier => modifier.Type == info.Id);
+            if (on)
+            {
+                chart.Modifiers.Add(new ModifierSpec { Type = info.Id });
+            }
+        }
+    }
+
+    private IEnumerable<ChartSpec> Linked(ChartSpec edited)
+    {
+        yield return edited;
+        if (edited.Group is not { Length: > 0 } group)
+        {
+            yield break;
+        }
+
+        foreach (var chart in _root.Charts.Prepend(_root))
+        {
+            if (!ReferenceEquals(chart, edited) && chart.Group == group && Catalog.ViewsOf(chart) is null && Catalog.OwnsAxes(chart) == Catalog.OwnsAxes(edited))
+            {
+                yield return chart;
+            }
         }
     }
 
