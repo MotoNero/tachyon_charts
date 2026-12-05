@@ -134,8 +134,15 @@ internal sealed class AxisLabels3D(Scene3D scene) : ChartOverlay
         return null;
     }
 
-    private static ColorScale3D? ScaleOf(Core.Colors.Colormap colormap, DoubleRange range, string? title) =>
-        double.IsFinite(range.Min) && double.IsFinite(range.Max) ? new ColorScale3D(colormap, range, string.IsNullOrEmpty(title) ? null : title) : null;
+    private static ColorScale3D? ScaleOf(Core.Colors.Colormap colormap, DoubleRange range, string? title)
+    {
+        if (!double.IsFinite(range.Min) || !double.IsFinite(range.Max))
+        {
+            return null;
+        }
+
+        return new ColorScale3D(colormap, range, string.IsNullOrEmpty(title) ? null : title);
+    }
 
     private static void DrawScale(OverlayCanvas canvas, ColorScale3D scale, DipRect pane)
     {
