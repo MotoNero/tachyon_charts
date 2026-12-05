@@ -27,6 +27,8 @@ internal sealed class AxisLabels3D(Scene3D scene) : ChartOverlay
     private readonly AxisText _x = new();
     private readonly AxisText _y = new();
     private readonly AxisText _z = new();
+    private ColorScale3D? _scale;
+    private long _scaleStamp = -1;
 
     /// <inheritdoc />
     protected override long ExternalVersion => scene.Camera.Version + ChartText.Version;
@@ -61,16 +63,79 @@ internal sealed class AxisLabels3D(Scene3D scene) : ChartOverlay
             return;
         }
 
-        // The first surface whose colors come from a color scale shows it; a loop, as this runs every frame.
-        foreach (var mesh in scene.Meshes)
+        // The first element whose colors stand for values shows their scale; found again only after a change.
+        if (_scaleStamp != scene.Version)
         {
-            if (mesh.ColorScale is { } scale)
-            {
-                DrawScale(canvas, scale, pane);
-                return;
-            }
+            _scaleStamp = scene.Version;
+            _scale = ColorScaleOf(scene);
+        }
+
+        if (_scale is { } scale)
+        {
+            DrawScale(canvas, scale, pane);
         }
     }
+
+    /// <summary>
+    /// Finds the scale of the colors a scene shows: of a mesh that brings one, else of the first surface, waterfall,
+    /// measured map, columns, volume or cloud colored by height, with the values the ends of its colormap stand for.
+    /// </summary>
+    /// <param name="scene">The scene.</param>
+    /// <returns>The scale, or <see langword="null"/> where no colors stand for values.</returns>
+    internal static ColorScale3D? ColorScaleOf(Scene3D scene)
+    {
+        foreach (var mesh in scene.Meshes)
+        {
+            if (mesh.ColorScale is { } own)
+            {
+                return own;
+            }
+        }
+
+        var height = scene.ZAxis.Title;
+        if (scene.Surfaces.Count > 0)
+        {
+            var surface = scene.Surfaces[0];
+            return ScaleOf(surface.Colormap, surface.ColorRange ?? surface.Data.ValueRange, height);
+        }
+
+        if (scene.Waterfalls.Count > 0)
+        {
+            var waterfall = scene.Waterfalls[0];
+            return ScaleOf(waterfall.Colormap, waterfall.ColorRange ?? scene.ZAxis.VisibleRange, height);
+        }
+
+        if (scene.Maps.Count > 0 && scene.Maps[0].Z.Length > 0)
+        {
+            var map = scene.Maps[0];
+            return ScaleOf(map.Colormap, new DoubleRange(map.Z.Min(), map.Z.Max()), height);
+        }
+
+        if (scene.Bars.Count > 0)
+        {
+            var bars = scene.Bars[0];
+            return ScaleOf(bars.Colormap, bars.ColorRange ?? bars.Data.ValueRange, height);
+        }
+
+        if (scene.Volumes.Count > 0)
+        {
+            var volume = scene.Volumes[0];
+            return ScaleOf(volume.Colormap, volume.ColorRange ?? volume.Data.ValueRange, null);
+        }
+
+        foreach (var cloud in scene.Clouds)
+        {
+            if (cloud is { HeightColors: { } colors, Pages: { } pages })
+            {
+                return ScaleOf(colors, new DoubleRange(pages.Low.Z, pages.High.Z), height);
+            }
+        }
+
+        return null;
+    }
+
+    private static ColorScale3D? ScaleOf(Core.Colors.Colormap colormap, DoubleRange range, string? title) =>
+        double.IsFinite(range.Min) && double.IsFinite(range.Max) ? new ColorScale3D(colormap, range, string.IsNullOrEmpty(title) ? null : title) : null;
 
     private static void DrawScale(OverlayCanvas canvas, ColorScale3D scale, DipRect pane)
     {
