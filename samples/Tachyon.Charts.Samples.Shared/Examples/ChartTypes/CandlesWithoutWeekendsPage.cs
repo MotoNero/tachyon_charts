@@ -22,6 +22,6 @@ public static class CandlesWithoutWeekendsPage
             .XAxis(a => a.DateTime("time").AutoRange().Gaps(BreakDemo.Weekends(data)))
             .YAxis(a => a.Numeric("price").Title("Price").AutoRange())
             .Candles(data, yAxis: "price")
-            .Modifiers(m => m.ZoomPan().Crosshair());
+            .Modifiers(m => m.ZoomPan().RubberBand().Crosshair());
     }
 }

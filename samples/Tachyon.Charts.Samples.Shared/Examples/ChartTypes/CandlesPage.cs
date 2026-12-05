@@ -11,7 +11,7 @@ public static class CandlesPage
     public const string Name = "Candles";
 
     /// <summary>How to operate the chart.</summary>
-    public const string Hint = "Wheel: zoom | Drag: pan | Pointer: open, high, low, close and volume | Double click: all";
+    public const string Hint = "Wheel: zoom | Drag: pan | Ctrl+drag: zoom into a rectangle | Pointer: open, high, low, close and volume | Double click: all";
 
     /// <summary>Builds the chart.</summary>
     /// <param name="c">The chart.</param>
@@ -24,6 +24,6 @@ public static class CandlesPage
             .YAxis(a => a.Numeric("volume").Title("Volume").AutoRange().Pane(1, 0.3))
             .Candles(data, yAxis: "price")
             .Volume(data, yAxis: "volume")
-            .Modifiers(m => m.ZoomPan().Crosshair());
+            .Modifiers(m => m.ZoomPan().RubberBand().Crosshair());
     }
 }

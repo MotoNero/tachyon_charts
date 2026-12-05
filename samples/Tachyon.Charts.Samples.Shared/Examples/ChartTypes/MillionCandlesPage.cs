@@ -24,6 +24,6 @@ public static class MillionCandlesPage
             .YAxis(a => a.Numeric("volume").Title("Volume").AutoRange().Pane(1, 0.25))
             .Candles(data, s => s.Rising = s.Rising with { IsHollow = true }, yAxis: "price")
             .Volume(data, yAxis: "volume")
-            .Modifiers(m => m.ZoomPan().Crosshair());
+            .Modifiers(m => m.ZoomPan().RubberBand().Crosshair());
     }
 }

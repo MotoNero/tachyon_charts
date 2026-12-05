@@ -31,6 +31,6 @@ public static class DrawingToolsPage
                 DrawingDemo.First(prices, layer);
                 Layer = layer;
             })
-            .Modifiers(m => m.ZoomPan().Keyboard());
+            .Modifiers(m => m.ZoomPan().RubberBand().Keyboard());
     }
 }

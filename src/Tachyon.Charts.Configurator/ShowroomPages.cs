@@ -115,7 +115,7 @@ internal static class ShowroomPages
         {
             var spec = Prices(DrawingTools, Series(CandlesKey, string.Empty, "dailyWalk5", 160, (VolumeKey, false), ("drawings", true), ("examples", true)));
             spec.Modifiers.Clear();
-            Interactions(spec, Zoompan, "keyboard");
+            Interactions(spec, Zoompan, Rubberband, "keyboard");
             return spec;
         }),
         new("Gantt", _ => Titled("Test plan", Plainly(Instrument(Series("gantt", string.Empty, "testPlan", 13))), Zoompan)),
@@ -697,7 +697,7 @@ internal static class ShowroomPages
             YAxes = { new AxisSpec { Id = "price", Title = "Price" } },
             Series = { series },
         };
-        Interactions(spec, Zoompan, CrosshairKey);
+        Interactions(spec, Zoompan, Rubberband, CrosshairKey);
         return spec;
     }
 

@@ -25,5 +25,5 @@ public static class OhlcBarsPage
             s.Rising = new CandleLook(new Rgba8(0, 114, 178, 255), new Rgba8(0, 114, 178, 255));
             s.Falling = new CandleLook(new Rgba8(230, 159, 0, 255), new Rgba8(230, 159, 0, 255));
         })
-        .Modifiers(m => m.ZoomPan().Crosshair());
+        .Modifiers(m => m.ZoomPan().RubberBand().Crosshair());
 }

@@ -11,7 +11,7 @@ public static class MarketProfilePage
     public const string Name = "Market profile";
 
     /// <summary>How to operate the chart.</summary>
-    public const string Hint = "Wheel: zoom | Drag: pan, the profile follows | Pointer on a bar: price and volume | Double click: all";
+    public const string Hint = "Wheel: zoom | Drag: pan, the profile follows | Ctrl+drag: zoom into a rectangle | Pointer on a bar: price and volume | Double click: all";
 
     /// <summary>Builds the chart.</summary>
     /// <param name="c">The chart.</param>
@@ -23,6 +23,6 @@ public static class MarketProfilePage
             .YAxis(a => a.Numeric("price").Title("Price").AutoRange())
             .Candles(data, yAxis: "price")
             .VolumeProfile(data, profile => profile.Levels = 40, yAxis: "price")
-            .Modifiers(m => m.ZoomPan().Crosshair());
+            .Modifiers(m => m.ZoomPan().RubberBand().Crosshair());
     }
 }
