@@ -244,7 +244,7 @@ public static class SampleText
             "Rad: Zoom | Ziehen: Pan | Strg+Ziehen: in Rechteck zoomen | Shift+Ziehen: Punkte auswählen | Alt+Ziehen: Messen | Doppelklick: alles | Rechtsklick: Menü",
         ["Wheel: zoom | Drag: pan | Wheel over the color bar: color range | List: colormap"] =
             "Rad: Zoom | Ziehen: Pan | Rad über der Farbleiste: Farbbereich | Liste: Farbkarte",
-        ["Zoom and crosshair apply to all three charts"] = "Zoom und Fadenkreuz gelten für alle drei Charts",
+        ["Zoom and crosshair apply to all three charts | Ctrl+drag: zoom into a rectangle | Alt+drag: measure"] = "Zoom und Fadenkreuz gelten für alle drei Charts | Strg+Ziehen: in Rechteck zoomen | Alt+Ziehen: messen",
         ["Still image of the scene. The pages above it are interactive."] = "Standbild der Szene. Die Seiten darüber sind interaktiv.",
         ["Drag at the left: channel | at the right: trigger | else: time | Wheel: time/div | Left, on V/div or Ctrl+wheel: volts/div"] =
             "Links ziehen: Kanal | Rechts ziehen: Trigger | Sonst: Zeit | Rad: Zeit/div | Links, auf V/div oder Strg+Rad: Volt/div",

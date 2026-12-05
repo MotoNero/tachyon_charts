@@ -1135,7 +1135,7 @@ internal sealed partial class SampleWindow : Window
         _ when isScope => "Drag at the left: channel | at the right: trigger | else: time | Wheel: time/div | Left, on V/div or Ctrl+wheel: volts/div",
         _ when isLive => "Wheel: zoom | Drag: pan | Ctrl+drag: zoom into a rectangle | Shift+drag: select points | Alt+drag: measure | Double click: all | Right click: menu",
         _ when isRaster => "Wheel: zoom | Drag: pan | Wheel over the color bar: color range | List: colormap",
-        _ when isGroup => "Zoom and crosshair apply to all three charts",
+        _ when isGroup => LinkedChartsPage.Hint,
         _ => "Still image of the scene. The pages above it are interactive.",
     };
 

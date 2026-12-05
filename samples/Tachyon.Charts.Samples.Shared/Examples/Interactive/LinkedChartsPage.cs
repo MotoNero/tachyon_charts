@@ -11,7 +11,7 @@ public static class LinkedChartsPage
     public const string Name = "Gruppe (3 Charts)";
 
     /// <summary>How to operate the charts.</summary>
-    public const string Hint = "Zoom and crosshair apply to all three charts";
+    public const string Hint = "Zoom and crosshair apply to all three charts | Ctrl+drag: zoom into a rectangle | Alt+drag: measure";
 
     /// <summary>Gets the charts: a title and a scale each, so that the axes need different widths.</summary>
     public static IReadOnlyList<(string Title, double Scale)> Charts { get; } = [("Small", 1), ("Large", 100_000), ("Medium", 25)];
@@ -35,6 +35,6 @@ public static class LinkedChartsPage
             .YAxis(a => a.Numeric("y").AutoRange())
             .AddLine(source, s => s.Thickness(1.5))
             .Group(group)
-            .Modifiers(m => m.ZoomPan().Crosshair());
+            .Modifiers(m => m.ZoomPan().RubberBand().Crosshair().MeasureCursors());
     }
 }

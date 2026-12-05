@@ -626,7 +626,7 @@ internal static class ShowroomPages
             YAxes = { new AxisSpec { Id = "y" } },
             Series = { Series("line", string.Empty, sample, 2000, (Thickness, 1.5)) },
         };
-        Interactions(spec, Zoompan, CrosshairKey);
+        Interactions(spec, Zoompan, Rubberband, CrosshairKey, "measure");
         return spec;
     }
 
