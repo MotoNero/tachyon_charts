@@ -277,18 +277,6 @@ internal static class SceneCsv
 
     private static string Number(double value) => value.ToString("R", CultureInfo.InvariantCulture);
 
-    // A writer that counts the rows written through it.
-    private sealed class CountingWriter(TextWriter inner) : TextWriter
-    {
-        public int Rows { get; set; }
-
-        public override System.Text.Encoding Encoding => inner.Encoding;
-
-        public override void Write(char value) => inner.Write(value);
-
-        public override void Write(string? value) => inner.Write(value);
-    }
-
     private readonly record struct Area(DoubleRange X, DoubleRange Y, DoubleRange Z)
     {
         public static Area Everything { get; } = new(new DoubleRange(double.MinValue, double.MaxValue), new DoubleRange(double.MinValue, double.MaxValue), new DoubleRange(double.MinValue, double.MaxValue));
@@ -298,4 +286,21 @@ internal static class SceneCsv
         private static bool Inside(DoubleRange range, double value) =>
             value >= Math.Min(range.Min, range.Max) && value <= Math.Max(range.Min, range.Max);
     }
+}
+
+/// <summary>A writer that counts the rows of a scene table written through it.</summary>
+/// <param name="inner">The writer that receives the text.</param>
+internal sealed class CountingWriter(TextWriter inner) : TextWriter
+{
+    /// <summary>Gets or sets the rows written so far.</summary>
+    public int Rows { get; set; }
+
+    /// <inheritdoc />
+    public override System.Text.Encoding Encoding => inner.Encoding;
+
+    /// <inheritdoc />
+    public override void Write(char value) => inner.Write(value);
+
+    /// <inheritdoc />
+    public override void Write(string? value) => inner.Write(value);
 }
