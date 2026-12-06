@@ -73,9 +73,9 @@ public abstract class MarkSeries : RibbonSeries, IDisposable
         var ys = snapshot.Y.Span;
         for (var i = 0; i < xs.Length && labels.Count < Overlays.ValueLabelMarks.Limit; i++)
         {
-            if (x.Contains(xs[i]) && y.Contains(ys[i]))
+            if (x.Contains(xs[i] - TimeOriginX) && y.Contains(ys[i]))
             {
-                labels.Add(new ValueLabel(xs[i], ys[i], ys[i], ValueLabelPlace.Above));
+                labels.Add(new ValueLabel(xs[i] - TimeOriginX, ys[i], ys[i], ValueLabelPlace.Above));
             }
         }
     }
@@ -215,7 +215,7 @@ public sealed class StemSeries : MarkSeries
     protected internal override bool TryGetDataRange(out DoubleRange x, out DoubleRange y)
     {
         var metadata = Source.Metadata;
-        x = metadata.XRange;
+        x = FromOrigin(metadata.XRange, TimeOriginX);
         y = metadata.YRange.IsEmpty ? metadata.YRange : metadata.YRange.Union(new DoubleRange(_baseline, _baseline));
         return metadata.Count > 0;
     }
@@ -232,7 +232,7 @@ public sealed class StemSeries : MarkSeries
         var start = (float)frame.Y.ToPixel(_baseline);
         for (var i = 0; i < xs.Length; i++)
         {
-            var x = MathF.Round((float)frame.X.ToPixel(xs[i]));
+            var x = MathF.Round((float)frame.X.ToPixel(xs[i] - TimeOriginX));
             var y = (float)frame.Y.ToPixel(ys[i]);
             if (float.IsFinite(x) && float.IsFinite(y) && float.IsFinite(start))
             {
@@ -307,7 +307,7 @@ public sealed class ErrorBarSeries : MarkSeries
     protected internal override bool TryGetDataRange(out DoubleRange x, out DoubleRange y)
     {
         var snapshot = Source.GetSnapshot();
-        x = Source.Metadata.XRange;
+        x = FromOrigin(Source.Metadata.XRange, TimeOriginX);
         y = DoubleRange.Empty;
         var ys = snapshot.Y.Span;
         var count = Math.Min(ys.Length, Math.Min(_lower.Length, _upper.Length));
@@ -339,7 +339,7 @@ public sealed class ErrorBarSeries : MarkSeries
         var count = Math.Min(xs.Length, Math.Min(lower.Length, upper.Length));
         for (var i = 0; i < count; i++)
         {
-            var x = MathF.Round((float)frame.X.ToPixel(xs[i]));
+            var x = MathF.Round((float)frame.X.ToPixel(xs[i] - TimeOriginX));
             var y = (float)frame.Y.ToPixel(ys[i]);
             var low = (float)frame.Y.ToPixel(ys[i] - lower[i]);
             var high = (float)frame.Y.ToPixel(ys[i] + upper[i]);

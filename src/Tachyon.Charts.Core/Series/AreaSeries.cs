@@ -75,7 +75,19 @@ public abstract class RibbonSeries(AxisBase xAxis, AxisBase yAxis) : ChartSeries
     /// <param name="fill">The fill.</param>
     /// <param name="mesh">Receives the triangles.</param>
     /// <param name="smoothsTop">Whether the upper curve borders free space and gets a soft edge. An edge against another ribbon stays hard, or the two edges would show a seam.</param>
-    protected static void AddRibbon(in SeriesFrame frame, ReadOnlySpan<double> x, ReadOnlySpan<double> lower, ReadOnlySpan<double> upper, SeriesFill fill, List<MeshVertex> mesh, bool smoothsTop = false)
+    protected static void AddRibbon(in SeriesFrame frame, ReadOnlySpan<double> x, ReadOnlySpan<double> lower, ReadOnlySpan<double> upper, SeriesFill fill, List<MeshVertex> mesh, bool smoothsTop = false) =>
+        AddRibbon(frame, 0, x, lower, upper, fill, mesh, smoothsTop);
+
+    /// <summary>Adds the ribbon between two curves whose X values count from an origin, such as the times of a time axis.</summary>
+    /// <param name="frame">The place of the series.</param>
+    /// <param name="origin">The X value the axis counts from.</param>
+    /// <param name="x">The X values.</param>
+    /// <param name="lower">The first curve.</param>
+    /// <param name="upper">The second curve.</param>
+    /// <param name="fill">The fill.</param>
+    /// <param name="mesh">Receives the triangles.</param>
+    /// <param name="smoothsTop">Whether the upper curve gets a soft edge.</param>
+    private protected static void AddRibbon(in SeriesFrame frame, double origin, ReadOnlySpan<double> x, ReadOnlySpan<double> lower, ReadOnlySpan<double> upper, SeriesFill fill, List<MeshVertex> mesh, bool smoothsTop = false)
     {
         var count = Math.Min(x.Length, Math.Min(lower.Length, upper.Length));
         var stride = Math.Max(count / Math.Max((int)(frame.Bounds.Width * 2), 1), 1);
@@ -93,7 +105,7 @@ public abstract class RibbonSeries(AxisBase xAxis, AxisBase yAxis) : ChartSeries
             }
 
             // On whole pixels: an edge through pixel centers would fall differently in each renderer.
-            var column = new Column(MathF.Round((float)frame.X.ToPixel(x[i])), low, high);
+            var column = new Column(MathF.Round((float)frame.X.ToPixel(x[i] - origin)), low, high);
             if (double.IsNaN(low) || double.IsNaN(high) || !float.IsFinite(column.Pixel))
             {
                 hasPrevious = false;
@@ -196,15 +208,15 @@ public sealed class AreaSeries : RibbonSeries
 
     /// <inheritdoc />
     protected internal override bool TryFindPoint(in SeriesFrame frame, Vector2 pixel, double maximumDistance, HitTestMode mode, out long index, out double x, out double y) =>
-        _hitTester.TryFind(frame, 0, pixel, maximumDistance, mode, out index, out x, out y);
+        _hitTester.TryFind(frame, TimeOriginX, pixel, maximumDistance, mode, out index, out x, out y);
 
     /// <inheritdoc />
     protected internal override void CollectPoints(in SeriesFrame frame, in SelectionArea area, List<long> indices) =>
-        _hitTester.CollectPoints(frame, 0, area, indices);
+        _hitTester.CollectPoints(frame, TimeOriginX, area, indices);
 
     /// <inheritdoc />
     protected internal override bool TryReadPoint(long index, out double x, out double y) =>
-        _hitTester.TryReadPoint(0, index, out x, out y);
+        _hitTester.TryReadPoint(TimeOriginX, index, out x, out y);
 
     /// <inheritdoc />
     protected internal override void CollectValueLabels(DoubleRange x, DoubleRange y, List<ValueLabel> labels)
@@ -215,9 +227,9 @@ public sealed class AreaSeries : RibbonSeries
         var ys = snapshot.Y.Span;
         for (var i = 0; i < xs.Length && labels.Count < Overlays.ValueLabelMarks.Limit; i++)
         {
-            if (x.Contains(xs[i]) && y.Contains(ys[i]))
+            if (x.Contains(xs[i] - TimeOriginX) && y.Contains(ys[i]))
             {
-                labels.Add(new ValueLabel(xs[i], ys[i], ys[i], ValueLabelPlace.Above));
+                labels.Add(new ValueLabel(xs[i] - TimeOriginX, ys[i], ys[i], ValueLabelPlace.Above));
             }
         }
     }
@@ -254,7 +266,7 @@ public sealed class AreaSeries : RibbonSeries
     protected internal override bool TryGetDataRange(out DoubleRange x, out DoubleRange y)
     {
         var metadata = _source.Metadata;
-        x = metadata.XRange;
+        x = FromOrigin(metadata.XRange, TimeOriginX);
         y = metadata.YRange.IsEmpty ? metadata.YRange : metadata.YRange.Union(new DoubleRange(_baseline, _baseline));
         return metadata.Count > 0;
     }
@@ -273,7 +285,7 @@ public sealed class AreaSeries : RibbonSeries
         }
 
         Array.Fill(_lower, _baseline);
-        AddRibbon(frame, snapshot.X.Span, _lower, snapshot.Y.Span, _fill, mesh, smoothsTop: true);
+        AddRibbon(frame, TimeOriginX, snapshot.X.Span, _lower, snapshot.Y.Span, _fill, mesh, smoothsTop: true);
     }
 
     /// <summary>The visible points as x and y.</summary>
@@ -433,7 +445,7 @@ public sealed class StackedAreaSeries : RibbonSeries
     protected internal override bool TryGetDataRange(out DoubleRange x, out DoubleRange y)
     {
         var edges = ReadEdges();
-        x = _layers[0].Metadata.XRange;
+        x = FromOrigin(_layers[0].Metadata.XRange, TimeOriginX);
         y = DoubleRange.Empty;
         foreach (var value in edges[^1])
         {
@@ -454,7 +466,7 @@ public sealed class StackedAreaSeries : RibbonSeries
         var zero = new double[edges[0].Length];
         for (var layer = 0; layer < edges.Length; layer++)
         {
-            AddRibbon(frame, x, layer == 0 ? zero : edges[layer - 1], edges[layer], _fills[layer], mesh, smoothsTop: layer == edges.Length - 1);
+            AddRibbon(frame, TimeOriginX, x, layer == 0 ? zero : edges[layer - 1], edges[layer], _fills[layer], mesh, smoothsTop: layer == edges.Length - 1);
         }
     }
 
@@ -515,9 +527,9 @@ public sealed class BandSeries : RibbonSeries
             var ys = snapshot.Y.Span;
             for (var i = 0; i < xs.Length && labels.Count < Overlays.ValueLabelMarks.Limit; i++)
             {
-                if (x.Contains(xs[i]) && y.Contains(ys[i]))
+                if (x.Contains(xs[i] - TimeOriginX) && y.Contains(ys[i]))
                 {
-                    labels.Add(new ValueLabel(xs[i], ys[i], ys[i], ValueLabelPlace.Above));
+                    labels.Add(new ValueLabel(xs[i] - TimeOriginX, ys[i], ys[i], ValueLabelPlace.Above));
                 }
             }
         }
@@ -587,7 +599,7 @@ public sealed class BandSeries : RibbonSeries
     /// <inheritdoc />
     protected internal override bool TryGetDataRange(out DoubleRange x, out DoubleRange y)
     {
-        x = _first.Metadata.XRange;
+        x = FromOrigin(_first.Metadata.XRange, TimeOriginX);
         y = _first.Metadata.YRange.Union(_second.Metadata.YRange);
         return _first.Metadata.Count > 0;
     }
@@ -612,8 +624,8 @@ public sealed class BandSeries : RibbonSeries
             secondTop[i] = second[i];
         }
 
-        AddRibbon(frame, x, lowerOfBoth, firstTop, _firstAboveFill, mesh);
-        AddRibbon(frame, x, lowerOfBoth, secondTop, _secondAboveFill, mesh);
+        AddRibbon(frame, TimeOriginX, x, lowerOfBoth, firstTop, _firstAboveFill, mesh);
+        AddRibbon(frame, TimeOriginX, x, lowerOfBoth, secondTop, _secondAboveFill, mesh);
     }
 
     /// <summary>The visible points of both curves as x, y and the curve, 1 or 2.</summary>

@@ -37,6 +37,18 @@ public abstract class ChartSeries(AxisBase xAxis, AxisBase yAxis)
     private bool _isHighlighted;
 
     /// <summary>
+    /// Gets the X value the axis counts from, in the unit of the data: a time axis counts from its origin, any other from zero.
+    /// </summary>
+    internal double TimeOriginX => XAxis is DateTimeAxis time ? time.OriginTicks : 0;
+
+    /// <summary>Moves a range of data values so that it counts from an origin like the range of its axis.</summary>
+    /// <param name="range">The range of the data.</param>
+    /// <param name="origin">The value the axis counts from.</param>
+    /// <returns>The range along the axis.</returns>
+    internal static DoubleRange FromOrigin(DoubleRange range, double origin) =>
+        range.IsEmpty || origin == 0 ? range : new DoubleRange(range.Min - origin, range.Max - origin);
+
+    /// <summary>
     /// Gets the horizontal axis.
     /// </summary>
     public AxisBase XAxis { get; } = xAxis ?? throw new ArgumentNullException(nameof(xAxis));

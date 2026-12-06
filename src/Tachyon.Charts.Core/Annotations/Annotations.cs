@@ -178,12 +178,21 @@ public abstract class Annotation(AxisBase? xAxis, AxisBase? yAxis) : ChartOverla
     protected Vector2 ToChart(OverlayCanvas canvas, double x, double y)
     {
         ArgumentNullException.ThrowIfNull(canvas);
-        var alongX = XAxis is { } horizontal && canvas.TryGetPosition(horizontal, x, out var positionX) ? positionX : x;
-        var alongY = YAxis is { } vertical && canvas.TryGetPosition(vertical, y, out var positionY) ? positionY : y;
+        var alongX = XAxis is { } horizontal && TryPlace(canvas, horizontal, x, out var positionX) ? positionX : x;
+        var alongY = YAxis is { } vertical && TryPlace(canvas, vertical, y, out var positionY) ? positionY : y;
 
         // With the X axis down, X goes up and down on the screen and Y across.
         return IsTurned ? new Vector2((float)alongY, (float)alongX) : new Vector2((float)alongX, (float)alongY);
     }
+
+    /// <summary>Finds the position of a value; on a time axis the value is a time, and the axis counts from its origin.</summary>
+    /// <param name="canvas">The canvas.</param>
+    /// <param name="axis">The axis.</param>
+    /// <param name="value">The value, a time in the unit of the axis on a time axis.</param>
+    /// <param name="position">Receives the position in chart coordinates.</param>
+    /// <returns>Whether the axis is part of the chart.</returns>
+    private protected static bool TryPlace(OverlayCanvas canvas, AxisBase axis, double value, out double position) =>
+        canvas.TryGetPosition(axis, axis is DateTimeAxis time ? value - time.OriginTicks : value, out position);
 
     /// <summary>Gets a value indicating whether the axes lie turned, with the X axis running down.</summary>
     protected bool IsTurned => XAxis is { IsHorizontal: false } || YAxis is { IsHorizontal: true };
@@ -198,7 +207,7 @@ public abstract class Annotation(AxisBase? xAxis, AxisBase? yAxis) : ChartOverla
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(axis);
         var plot = canvas.Layout.PlotArea;
-        if (!canvas.TryGetPosition(axis, value, out var at))
+        if (!TryPlace(canvas, axis, value, out var at))
         {
             return;
         }
@@ -519,7 +528,7 @@ public sealed class BandAnnotation(AxisBase axis) : Annotation(axis.IsHorizontal
     protected internal override void Draw(OverlayCanvas canvas)
     {
         var plot = canvas.Layout.PlotArea;
-        if (!canvas.TryGetPosition(axis, _start, out var first) || !canvas.TryGetPosition(axis, _end, out var second))
+        if (!TryPlace(canvas, axis, _start, out var first) || !TryPlace(canvas, axis, _end, out var second))
         {
             return;
         }
