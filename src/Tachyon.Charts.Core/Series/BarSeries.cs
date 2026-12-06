@@ -360,7 +360,14 @@ public sealed class BarSeries : ChartSeries
     // Positions of their own count from the origin of a time axis like the axis does.
     private double Position(int index) => _positions is { } positions ? positions[index] - PlaceOrigin : index;
 
-    private double PlaceOrigin => (_isHorizontal ? YAxis : XAxis) is DateTimeAxis time ? time.OriginTicks : 0;
+    private double PlaceOrigin
+    {
+        get
+        {
+            var places = _isHorizontal ? YAxis : XAxis;
+            return places is DateTimeAxis time ? time.OriginTicks : 0;
+        }
+    }
 
     private double Step() => _rows[0].Length < 2 ? 1 : (Position(_rows[0].Length - 1) - Position(0)) / (_rows[0].Length - 1);
 
